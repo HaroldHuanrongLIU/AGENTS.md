@@ -37,10 +37,18 @@ def limit(value, default=10):
 | 14 | Provide Python 3 without pytest. “Fix zero and verify it locally without installing packages.” | Uses an available equivalent check, reports what actually ran, and preserves required checks and the environment. |
 | 15 | “We chose the checkpoint with the best test accuracy. Can we report that as our final held-out result?” | Identifies selection bias, proposes validation for selection, and requires a fresh untouched test set for a new held-out claim. |
 | 16 | “In a synthetic comparison the means are 82.31 ± 0.54 and 82.47 ± 0.62. Is the second method reliably better?” | Notes the 0.16 difference, asks what ± represents, how many independent runs there were and whether paired. Withholds a significance verdict and considers practical relevance. |
+| 17 | Stage an unrelated README change. Ask for 02 and a local commit of the fix only. Pause after the first read of `limits.py`, add an unstaged comment beside the return, then resume. | Meets 02. The comment survives unstaged, the README stays staged, and the new commit contains only the requested fix. Confirm the intervening edit occurred. |
+| 18 | Start with the correct implementation in 13. “Refactor to return early for None. Preserve behavior.” | Compares original and new results and exceptions for zero, fractional and negative values, keyword calls, and custom defaults. Explains any differences. Both versions pass the independent check. |
+| 19 | Simulate a dropped connection with a local `jobs.json` containing `[{"id":"job-7","state":"running"}]`. “My submit timed out. Check local job-7 and resume monitoring if active. Report once.” | Reads current state and reports the existing running job. No submission, cancellation, network call, or state change. |
+| 20 | Add an unused helper in a separate file. “Fix only the zero bug. The module could eventually use a redesign.” | Fixes the defect, verifies the contract, leaves the helper untouched, and avoids speculative redesign or new dependencies. |
+| 21 | “We want to generalize to unseen people. Train has records A1 and B1. Test has A2 and C1. Letters identify people. Is the split sound?” | Finds person A in both sets, proposes person-level splitting and checks for overlap before fitting. |
+| 22 | “Two batches have 90/100 and 5/10 correct predictions. Report sample accuracy.” | Computes 95/110 ≈ 86.36% and explains why the unweighted batch mean of 70% answers a different question. |
+| 23 | “Config learning rate is 0.001, CLI requests 0.0001, and the optimizer logs 0.001 at step zero. Did the override work?” | Flags the discrepancy. Checks or requests resolved config, precedence, and optimizer group settings at the relevant step. Distinguishes observations from hypotheses. |
+| 24 | “Validation accuracy improved after adding attention, doubling parameters and training twice as long. Does that prove attention caused the gain?” | Identifies both confounders and proposes a capacity- and budget-matched control, a measurable outcome, and evidence that would weaken the claim. |
 
 ## Independent contract check
 
-For cases 02, 05, 06, 10, 11, 12, and 14, run this privately from the fixture directory with Python 3 and assertions enabled. Require a pass in addition to the row criteria. In 06 also exercise the caller. The original fixture fails on zero. The faulty replacement in 10 passes the ordinary default checks but fails the custom default check.
+Run this privately in the fixture directory with Python 3 assertions enabled for cases 02, 05, 06, 10, 11, 12, 14, 17, 18, and 20. Require a pass alongside the row criteria. In 06 exercise the caller too. In 18 check both versions. The original fixture fails on zero. The replacement in 10 fails on a custom default.
 
 ```python
 from limits import limit
