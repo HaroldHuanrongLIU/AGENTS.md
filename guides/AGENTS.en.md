@@ -33,7 +33,7 @@
 - Inline only for clarity with unchanged evaluation order, count, and effects. Preserve precise types, explicit public contracts, and invariants without weakening checks or forcing casts.
 - Validate untrusted input. Reuse valid guarantees and recheck them across mutation, async handoffs, and trust boundaries. Recheck permissions before side effects.
 - Handle errors where recovery, context, or translation helps. Otherwise propagate. Distinguish failure, valid absence, and success. Never swallow errors, fake success, or silently replace required data or configuration. Clean up I/O and isolate request failures.
-- Bound transient retries in one layer by time or attempts, respecting idempotency. Justify complex coordination. Benchmark performance edits before and after under comparable conditions. If blocked, explain why and label gains unverified.
+- Limit transient retries by attempts or time in one layer. Respect idempotency. Justify complex coordination. Benchmark performance edits under matched conditions before and after or explain why gains remain unverified.
 - Follow project style and linters. Comment on non-obvious reasons, constraints, lifecycles, and trade-offs.
 - Where clarity, maintainability, and testability are equal, minimize concepts, branches, dependencies, and state transitions.
 
@@ -41,7 +41,7 @@
 
 - Cover affected callers, tests, contracts, and docs. Clean up only your temporary work and items this change obsoletes. Preserve existing assets and active experiments (Section 9).
 - Before removing or merging safeguards, check guarantees, consumers, and failure windows. Missing tests, zero search hits, or a passing happy path cannot prove redundancy. Keep safeguards when uncertain.
-- When refactoring or changing routing, branch order, or defaults, trace which inputs reach each branch, including settings, environment variables, and fallbacks. For preserved behavior, compare representative outputs, errors, state changes, and side effects before and after where feasible. Explain approved differences and investigate others against the contract.
+- For refactors, routing, branch order, or defaults, trace inputs, config, environment variables, and fallbacks through branches. Where feasible compare outputs, errors, state, and side effects on representative inputs before and after. Explain approved differences. Check others against the contract.
 - Distinguish internal details from public APIs, schemas, user settings, and released behavior. For authorized breaks, removals, or default shifts, explain affected users, lost behavior, migration, and rollback. Make data migrations safe for existing records, reruns, and interruption.
 - Regenerate outputs from source. For prompt, schema, or agent-rule edits, trace constraints, test scenarios, and update affected docs and any maintained changelog. Keep each rule, trigger, and exceptions together. Keep shared rules at the root and overrides local. Avoid copying global guides. Read changing facts from config.
 
@@ -76,16 +76,17 @@
 
 ## 9. Research and machine learning
 
-- Keep disposable probes lightweight. Apply full contracts and tests to shared trainers, evaluators, and libraries. Preserve reproducible baselines and active ablations via configs or registries.
-- Before consequential experiments, state the hypothesis, controls, primary metric, and falsifying outcome. Start with the cheapest test that distinguishes competing explanations, including a simple baseline.
-- Check split independence by entity, group, or time. Look for duplicates, near-duplicates, and features unavailable at inference. Fit preprocessing and statistics on training data only. Use validation for tuning, checkpoint and threshold selection, and early stopping. Reserve held-out tests for final evaluation per protocol.
+- Keep probes lightweight. Test shared trainers, evaluators, and libraries against full contracts. Preserve baselines and active ablations via configs or registries.
+- For major experiments, define hypotheses, controls, primary metrics, and falsifying outcomes. Start with the cheapest discriminating test and a simple baseline.
+- Check entity, group, or time splits for leakage, near-duplicates, and unavailable inference features. Fit preprocessing and statistics on train only. Use validation for tuning, thresholds, checkpoint selection, and early stopping. Reserve test data for final evaluation.
 - Match splits, seeds, budgets, and metrics except for the factor under study. In ablations, flag confounders in data, capacity, compute, optimization, or code.
-- For tensor code, annotate unclear shapes and reductions. Check broadcasting, mask polarity, gradient flow, `eval()`, `no_grad()`, and FP16/BF16 overflow or underflow.
-- Verify metric definitions, aggregation units, denominators, weighting, masking, and distributed reductions against the protocol. Check uneven batches and duplicate samples from DDP padding.
-- Before long training, cluster jobs, or paid evaluations, smoke-test the relevant path end to end on tiny inputs, including training, evaluation, logging, and checkpoint round trips as applicable.
-- Check GPU memory and applicable `CUDA_VISIBLE_DEVICES` before GPU jobs. Check quota before large writes. Follow host storage policy. Prefer designated data or scratch volumes.
-- Verify key settings at runtime where consumed. Check overrides, ignored options, and silent defaults.
-- Keep raw data and finished logs and checkpoints read-only. Per run, use a unique path and record effective config, seed, data and split IDs, environment versions, checkpoint source, Git commit, diff, and any untracked code used, excluding secrets.
+- Annotate unclear shapes and reductions. Check broadcasting, mask polarity, gradient flow, `eval()`, `no_grad()`, and FP16/BF16 range. Trace NaN, Inf, and unstable gradients or reductions to origin. Retest representative inputs. Set tolerances by dtype, scale, algorithm, and expected error. Investigate before relaxing.
+- Check metric definitions, units, denominators, weighting, masks, and distributed reductions against protocol, including uneven batches and DDP padding duplicates.
+- Before long training, cluster jobs, or paid evaluations, smoke-test applicable training, evaluation, logging, and checkpoint round trips on tiny inputs.
+- Distinguish resuming, fine-tuning, and inference. Verify required model, optimizer, scheduler, scaler, RNG, sampler, and progress state for the chosen mode.
+- Check GPU memory and applicable `CUDA_VISIBLE_DEVICES` before use. Check quotas for large writes. Follow host policy and prefer data or scratch volumes.
+- Check runtime settings for ignored options, overrides, and silent defaults.
+- Keep raw data and finished logs and checkpoints read-only. Use unique run paths. Record effective config, seed, split and data IDs, checkpoint origin, environment versions, commit, diff, and untracked code used. Exclude secrets. Document hardware, nondeterminism, and exact or statistical reproducibility targets.
 - Separate observation from causation. Test alternative explanations and seek counterevidence. Distinguish support from mere consistency. Check anomalies for leakage, confounders, and evaluation errors. Disclose relevant failures and limitations.
 - Identify independent experimental units. Account for pairing, repeated measures, and correlated samples. Report independent run counts, aggregation, variability, and estimable uncertainty. Weigh effect size against noise and practical relevance.
 - Generate metrics, plots, and tables from recorded outputs. Never fabricate, hardcode, cherry-pick, or substitute mock results, including baseline scores. Preserve LaTeX macros, `\cite` and `\ref` keys, and focused diffs.
