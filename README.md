@@ -25,7 +25,7 @@ Local, reversible edits get focused checks. Changes spanning components require 
 ## Design principles
 
 1. **Keep changes focused and complete.** Preserve surrounding structure, cover affected callers, contracts, tests, and documentation, and remove temporary complexity introduced during exploration.
-2. **Verify the behavior.** Trace only affected paths. After a failed fix, use the result to choose a test that distinguishes the remaining explanations. Stop when evidence covers the goal and affected behavior.
+2. **Verify each outcome.** After a failed fix, test competing explanations. Check every deliverable against evidence and complete any remaining authorized work that advances the task.
 3. **Respect authorization and protect existing assets.** Keep actions within approved scope, preserve collaborator changes, and treat raw datasets and finished experiment outputs as read-only.
 4. **Reduce unjustified defensive code.** Base protective mechanisms on current contracts or credible, reachable failure paths. Never swallow errors or fake success with silent fallbacks.
 5. **Test scientific claims.** Start with a low-cost experiment that could refute the hypothesis. Investigate anomalies, disclose limitations, and trace reported metrics and claims to real runs and supporting sources.
