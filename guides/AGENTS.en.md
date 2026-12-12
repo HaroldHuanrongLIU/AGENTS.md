@@ -39,7 +39,7 @@
 
 - Cover affected callers, tests, contracts, and docs. Report unrelated issues separately. Remove temporary code and newly obsolete code, imports, and artifacts. Account for retained paths, including active experiments in Section 9.
 - Before removing or merging safeguards, check guarantees, consumers, and failure windows. Missing tests, zero search hits, or a passing happy path cannot prove redundancy. Keep safeguards when uncertain.
-- For refactors, routing, branch order, or default changes, trace which inputs each condition intercepts. Account for settings, environment variables, fallbacks, errors, and effects as preserved, migrated, or changed with approval.
+- When refactoring or changing routing, branch order, or defaults, trace which inputs reach each branch, including settings, environment variables, and fallbacks. For preserved behavior, compare representative outputs, errors, state changes, and side effects before and after where feasible. Explain approved differences and investigate others against the contract.
 - Distinguish internal details from public APIs, schemas, user settings, and released behavior. For authorized breaks, removals, or default shifts, explain affected users, lost behavior, migration, and rollback. Make data migrations safe for existing records, reruns, and interruption.
 - Regenerate outputs from source. For prompt, schema, or agent-rule edits, trace constraints, test scenarios, and update affected docs and any maintained changelog. Keep each rule, trigger, and exceptions together. Keep shared rules at the root and overrides local. Avoid copying global guides. Read changing facts from config.
 
