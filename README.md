@@ -17,7 +17,7 @@ The guide has nine sections.
 | 5 | Contracts, refactoring, migrations, and instruction maintenance |
 | 6 | Workspace protection, Git, dependencies, tools, and security |
 | 7 | Verification, failure attribution, debugging, and review |
-| 8 | Collaboration, recovery, communication, and completion |
+| 8 | Collaboration, recovery after context compaction or interruption, communication, and completion |
 | 9 | Research design, ML checks, reproducibility, and citation verification |
 
 Local, reversible edits get focused checks. Changes spanning components require a brief assessment of affected contracts and verification steps. High-risk work calls for explicit authorization checks, staged verification, and a recovery plan.
