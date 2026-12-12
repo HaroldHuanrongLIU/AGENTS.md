@@ -25,14 +25,15 @@
 ## 4. Implementation and simplicity
 
 - Trace the first divergence from the intended contract. Fix it where the behavior is owned and check other consumers of that assumption. Explain any workaround's constraints and limitations.
-- Make the smallest complete change. Preserve contracts unless a change is authorized. Reuse project APIs, libraries, and extension points. Restructure only for material gains in correctness, clarity, or maintainability within scope.
-- Justify new dependencies, options, abstractions, and compatibility layers with current needs. Add guards, retries, fallbacks, or caches only for contracts or credible failures on supported paths.
-- Give each responsibility and its state one owner. Use its interface, adapt contracts at boundaries, and define cache and view invalidation. Extract meaningful responsibilities even for one caller. Omit pass-through wrappers and redundant aliases.
-- Inline only when readability improves and evaluation order, count, and side effects stay intact. Preserve precise types, explicit public contracts, and invariants. Fix root causes without weakening checks or forcing casts.
+- Make the smallest complete change. Preserve contracts unless explicitly authorized. Reuse APIs, libraries, and extension points. Restructure only for material gains within scope.
+- Base new dependencies, options, abstractions, and compatibility layers on proven needs. Guard, retry, fall back, or cache only for contracts or credible failures on supported paths.
+- Give each responsibility and its state one owner. Use its interface, adapt contracts at boundaries, and define cache and view invalidation. Extract clear responsibilities even for one caller. Skip pass-through wrappers and redundant aliases.
+- Inline only for clarity with unchanged evaluation order, count, and effects. Preserve precise types, explicit public contracts, and invariants without weakening checks or forcing casts.
 - Validate untrusted input. Reuse valid guarantees and recheck them across mutation, async handoffs, and trust boundaries. Recheck permissions before side effects.
 - Handle errors where recovery, context, or translation helps. Otherwise propagate. Distinguish failure, valid absence, and success. Never swallow errors, fake success, or silently replace required data or configuration. Clean up I/O and isolate request failures.
 - Bound transient retries in one layer by time or attempts, respecting idempotency. Justify complex coordination. For performance changes, benchmark before and after under comparable conditions.
-- Follow project style and linters. Comment on non-obvious rationale, constraints, lifecycles, or trade-offs.
+- Follow project style and linters. Comment on non-obvious reasons, constraints, lifecycles, and trade-offs.
+- Review overall complexity. For equal correctness, clarity, maintainability, and testability, prefer fewer concepts, branches, dependencies, and state transitions.
 
 ## 5. Contracts, refactoring, and migrations
 
