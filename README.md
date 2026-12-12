@@ -48,7 +48,7 @@ Use the instruction-loading mechanism supported by your agent. Do not assume eve
 
 ### 4. Check it against real tasks
 
-Verify with a small engineering or experimental task first—checking goal comprehension, edit scope, and verification rigor—then refine local overrides based on observed failure modes.
+Use the [evaluation checklist](EVALUATION.md) to check loading and compare revisions on nine small tasks. Keep the starting conditions fixed and record evidence for each outcome.
 
 ## Maintaining the documents
 
