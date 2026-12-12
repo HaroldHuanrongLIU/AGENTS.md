@@ -61,8 +61,8 @@
 - Inspect baseline and snapshot diffs before updates. Never hide failures by skipping tests, weakening assertions, or broadening ignores.
 - After a failed fix, revise the hypothesis and test competing explanations. Avoid speculative fixes and blind retries. Rerun checks invalidated by edits.
 - If blocked, separate actual requirements from assumptions in your approach. Drop unnecessary constraints and try a different supported path while preserving permissions, safeguards, and mandatory checks.
-- Review final diffs for coverage, error paths, and stray changes. In diff reviews, group newly introduced, triggered, or amplified issues by cause. State severity, trigger, impact, and file/line evidence. Prioritize data loss, ignored settings, and authorization flaws. Judge audits by the agreed scope and project standards.
-- On re-review, verify feedback, fixes, and new changes against evidence. Omit resolved findings.
+- Check final diffs for omissions, error paths, and stray edits. Verify contracts, upstream guards, and conventions. Group new, triggered, or worsened defects by cause. Give actionable findings with reachable triggers, impact, severity, and file/line evidence. Prioritize data loss, ignored settings, and authorization flaws.
+- Audit the agreed scope. Recheck feedback, fixes, and new changes. Omit resolved issues. If no actionable findings remain, say so and note material gaps.
 
 ## 8. Collaboration, communication, and completion
 

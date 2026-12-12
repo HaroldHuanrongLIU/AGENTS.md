@@ -16,7 +16,7 @@ The guide has nine sections.
 | 4 | Root cause analysis, implementation, simplicity, and error handling |
 | 5 | Contracts, refactoring, migrations, and instruction maintenance |
 | 6 | Workspace protection, Git, dependencies, tools, and security |
-| 7 | Verification, failure attribution, debugging, and review |
+| 7 | Verification, failure attribution, debugging, and evidence for actionable review findings |
 | 8 | Collaboration, recovery after context compaction or interruption, communication, and completion |
 | 9 | Research design, ML checks, reproducibility, and citation verification |
 
