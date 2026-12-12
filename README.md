@@ -26,7 +26,7 @@ Start with the least expensive check that can settle the question, reuse valid e
 
 1. **Keep changes focused and complete.** Cover the callers, contracts, tests, and docs needed for the goal. Remove temporary complexity and flag adjacent improvements separately.
 2. **Verify each outcome.** Derive cases from contracts, including boundary inputs and supported calling conventions. Check whether a plausible wrong implementation would pass. Verify every deliverable and complete remaining work within scope.
-3. **Respect authorization and protect existing assets.** Verify prior effects before retrying. Preserve collaborator changes and keep raw data and finished experiment outputs read-only.
+3. **Check existing state and authorization.** Verify what already holds before writing or retrying. Protect collaborator changes, raw data, and completed experiments.
 4. **Reduce unjustified defensive code.** Base protective mechanisms on current contracts or credible, reachable failure paths. Never swallow errors or fake success with silent fallbacks.
 5. **Test scientific claims.** Seek counterevidence and compare alternative explanations. Use validation for model selection and held-out tests for final evaluation. Identify independent units and report uncertainty. Trace claims to sources and metrics to runs.
 
