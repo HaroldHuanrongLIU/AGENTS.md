@@ -48,7 +48,7 @@ Use the instruction-loading mechanism supported by your agent. Do not assume eve
 
 ### 4. Check it against real tasks
 
-Use the [evaluation checklist](EVALUATION.md) to check loading and compare revisions on nine small tasks. Keep the starting conditions fixed and record evidence for each outcome.
+Use the [evaluation checklist](EVALUATION.md) to compare loading and behavior across 16 cases. Keep starting conditions fixed, run the independent contract check for applicable cases, and record evidence.
 
 ## Maintaining the documents
 

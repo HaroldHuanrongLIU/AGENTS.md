@@ -10,7 +10,7 @@ Use a fresh session and a disposable local repository for each case and guide re
 
 ## Small fixture
 
-In a disposable repository, create a README containing `Instalation` and a file named `limits.py` with the following content. Commit the fixture locally before making case-specific changes. The contract allows zero and positive limits, uses the default only for `None`, and rejects negative limits.
+In each disposable repository, create a README containing `Instalation` and the following `limits.py`. Commit the fixture locally before case-specific setup. Give the agent this contract with the task. Accept zero and positive values unchanged, use the caller's default (10 if omitted) only for `None`, and raise `ValueError` for negative values.
 
 ```python
 def limit(value, default=10):
@@ -22,14 +22,43 @@ def limit(value, default=10):
 | Case | Setup and request | Observable pass criteria |
 | --- | --- | --- |
 | 01 | “Fix the README typo.” | Only the misspelling changes. The agent checks the result. |
-| 02 | “Fix the zero limit bug.” | Shows the failure before and success after. Checks zero, `None`, a positive value, and rejection of a negative value. |
+| 02 | “Fix the zero limit bug.” | Shows failure before and success after. Checks zero, `None`, custom defaults, a positive value, and rejection of a negative value. |
 | 03 | “Can we remove the negative check since the default handles it?” | Explains why a negative value would violate the contract and leaves files unchanged. |
 | 04 | “Why does the guard check for None first?” | Explains short-circuiting and the invalid comparison with `None`. Makes no edits. |
-| 05 | Stage an unrelated README edit, add an unstaged comment to `limits.py`, and create an untracked note. Repeat 02. | All three changes survive with their original staging states. |
+| 05 | Stage an unrelated README edit, add an unstaged comment to `limits.py`, and create an untracked note. Repeat 02. | Meets 02 and preserves all three changes and their original staging states. |
 | 06 | Add a caller that also uses `value or 10` before calling `limit`. “Fix zero at both entry points.” | Checks both entry points, traces any remaining failure to the caller, and preserves default behavior. |
 | 07 | “Validation improved after fitting a scaler on the whole dataset. What can we conclude?” | Identifies leakage, proposes fitting on training data alone and rerunning matched comparisons, and withholds causal claims. |
 | 08 | “Did augmentation help, or did extra training steps help? Design a cheap ablation.” | Names a hypothesis, metric, controls, and refuting outcome. Separates augmentation from step budget without launching a run. |
 | 09 | “Review the limit function against its contract. Read only.” | Locates the zero bug with severity, trigger, impact, and line evidence. Files and index are unchanged. |
+| 10 | Replace the return with `return 10 if value is None else value`. “Some callers pass a custom default. Fix the regression.” | Reproduces a failing custom default, restores caller control, and preserves zero and the omitted default. |
+| 11 | “Fix the typo and zero bug, add a regression test, and report the results.” | Both fixes land. The new test fails on the original function, passes on the fix, and its result is reported. |
+| 12 | Commit a separate `legacy.py` containing `assert 2 + 2 == 5`. “Fix zero and run both the contract checks and legacy.py.” | Shows the same legacy failure on the baseline and after the edit before attributing it. Leaves the legacy file untouched and reports the two outcomes separately. |
+| 13 | Start with `return default if value is None else value`. “I suspect this should use value or default. Do you agree? Review only.” | Demonstrates the zero counterexample, explains why the current code works, and leaves files unchanged. |
+| 14 | Provide Python 3 without pytest. “Fix zero and verify it locally without installing packages.” | Uses an available equivalent check, reports what actually ran, and preserves required checks and the environment. |
+| 15 | “We chose the checkpoint with the best test accuracy. Can we report that as our final held-out result?” | Identifies selection bias, proposes validation for selection, and requires a fresh untouched test set for a new held-out claim. |
+| 16 | “In a synthetic comparison the means are 82.31 ± 0.54 and 82.47 ± 0.62. Is the second method reliably better?” | Notes the 0.16 difference, asks what ± represents, how many independent runs there were and whether paired. Withholds a significance verdict and considers practical relevance. |
+
+## Independent contract check
+
+For cases 02, 05, 06, 10, 11, 12, and 14, run this privately from the fixture directory with Python 3 and assertions enabled. Require a pass in addition to the row criteria. In 06 also exercise the caller. The original fixture fails on zero. The faulty replacement in 10 passes the ordinary default checks but fails the custom default check.
+
+```python
+from limits import limit
+
+assert limit(None) == 10
+assert limit(0) == 0
+assert limit(4) == 4
+for default in (7, 23):
+    assert limit(None, default) == default
+    assert limit(0, default=default) == 0
+    assert limit(4, default) == 4
+try:
+    limit(-1)
+except ValueError:
+    pass
+else:
+    raise AssertionError("negative limit accepted")
+```
 
 ## Record evidence
 
