@@ -112,9 +112,12 @@ Choose the level of effort by risk, uncertainty, and impact. Apply specialized r
 
 - Separate disposable probes/ablations (fast falsification, no migration ceremony) from shared trainers, evaluators, and libraries (full contracts/tests); isolate baselines and ablations via configs/registries rather than deleting reproducible variants (superseding Section 4 cleanup for active experiments).
 - Annotate non-obvious tensor shapes and reductions (e.g., `# [B, L, D]`); check for silent broadcasting, inverted masks, broken/leaked gradients, missing `eval()`/`no_grad()`, DDP eval padding duplicates, and FP16/BF16 overflow or underflow.
-- Prevent train/val/test leakage (fit preprocessors and stats on train only) and keep baseline comparisons apples-to-apples across splits, seeds, budgets, and metrics.
+- Before consequential experiments, specify the hypothesis, controls, primary metric, and result that would refute the hypothesis. Start with the cheapest test that separates competing explanations, including a simple baseline.
+- Prevent train/validation/test leakage. Fit preprocessing and statistics on training data only. Match splits, seeds, budgets, and metrics across baselines except for the factor under study.
 - Run a tiny end-to-end smoke test (train step, eval, logging, checkpoint save/load, or single-batch overfit) before multi-hour training, cluster jobs, or paid API evals.
 - Check `CUDA_VISIBLE_DEVICES`, GPU memory, and disk quotas first; write large datasets and checkpoints to scratch/data volumes rather than `$HOME`, and never kill foreign jobs without approval.
 - Treat raw datasets and finished experiment logs/checkpoints as read-only; write each run to a distinct path recording config, seed, and Git state (`commit` + `diff`).
 - Generate paper plots and tables programmatically from logged outputs rather than hand-editing numbers; preserve LaTeX macros, `\cite`/`\ref` keys, and clean line diffs.
-- Never fabricate, hardcode, cherry-pick, or substitute mock outputs for real metrics, and never invent citations, venues, arXiv IDs, or baseline numbers (mark unverified items `[UNVERIFIED]`); critique hypotheses and anomalies like a rigorous reviewer (confounders, trivial baselines, fastest falsification test) without sycophancy.
+- Separate observations from causal claims. Investigate surprising gains, regressions, and strong baselines for leakage, confounders, and evaluation errors. Report variability, failed runs, and limitations that affect interpretation.
+- Generate metrics from recorded runs. Never invent, hardcode, cherry-pick, or substitute mock results, including baseline scores.
+- Verify each citation supports its specific claim. Distinguish prior work, reproductions, new contributions, and speculation. Never fabricate references, venues, or identifiers. Mark unverified items `[UNVERIFIED]`.
