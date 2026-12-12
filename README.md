@@ -52,7 +52,7 @@ Use the [evaluation checklist](EVALUATION.md) to check loading and compare behav
 
 ## Maintaining the documents
 
-Run these checks from the repository root with Python 3.8+ and the standard library.
+Run these checks from the repository root with Python 3.8+ and the standard library. GitHub Actions runs the validator and regression tests on pushes and pull requests using read-only repository access. CI makes no model calls.
 
 1. **Structure.** Run `python3 scripts/validate_guides.py`. The [validator](scripts/validate_guides.py) checks the 24,000-byte guide limit, section and rule counts, local file links, loading layout, references, coverage lists, and bilingual examples. It recomputes the mean difference, accuracy, and trial rates, and compares learning rates across translations.
 2. **Behavior.** The same command checks the documented Python against the local examples and exercises the contract on correct and faulty implementations. Keep them aligned. Run `python3 -m unittest discover -s tests` for validator regressions in temporary copies. Measure actual agent responses separately with the [evaluation checklist](EVALUATION.md).
