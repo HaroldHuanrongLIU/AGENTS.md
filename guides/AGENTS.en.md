@@ -20,7 +20,7 @@
 - Read applicable root and local guides before edits or reviews. Follow project workflows. From the relevant entry point, trace only the functions, callers, boundaries, and tests needed to establish behavior, ownership, and impact.
 - Establish behavior from code, tests, and runtime evidence. Resolve intent using instructions, contracts, docs, and history. Verify relevant versions, types, and project usage.
 - Before restoring deleted code, widening sharing, or calling isolation a bug, check history and demonstrate a failure path or contract violation.
-- Proceed once the target and verification path are clear. Expand only for concrete uncertainties or additional affected paths. Isolate disposable probes in temporary or Git-ignored locations.
+- Start once the target and checks are clear. Reuse valid results. Avoid repeated scans and unnecessary regeneration. Expand for concrete gaps or new evidence. Isolate probes in temporary or Git-ignored paths.
 
 ## 4. Implementation and simplicity
 
@@ -54,9 +54,9 @@
 
 ## 7. Verification, debugging, and review
 
-- Reproduce bugs at the failing entry point or record conditions, evidence, and gaps. Ask *could this check pass with the bug still present?* Rule out setup errors. Prefer focused tests that fail before and pass after the fix. Reuse adequate tests.
+- Reproduce at the failing entry point or record conditions, evidence, and gaps. Ask *could this pass with the defect present?* Rule out setup errors. Prefer focused tests that fail before and pass after the fix.
 - Derive tests from the contract. Cover relevant input classes, boundaries, and calling conventions. Target plausible wrong implementations. Exercise real paths without copying logic or matching source. Mock only external, costly, or nondeterministic boundaries. Verify integrations as authorized.
-- Start with affected tests and static checks. Run new or modified tests or explain why they could not run. Widen for shared interfaces or schemas. Verify builds, packages, platform changes, and UI on target artifacts, runtimes, and rendered states.
+- Start with the cheapest decisive check. Run required checks, affected tests, and static analysis, including new or changed tests. Explain omissions. Widen for shared contracts, risk, or uncertainty. Verify affected builds, packages, platforms, and UI in target runtimes and rendered states.
 - Separate defects, approved contract changes, bad tests, and environment issues. Call a failure pre-existing only with a comparable baseline, history, or direct causal evidence. Otherwise leave attribution open.
 - Inspect baseline and snapshot diffs before updates. Never hide failures by skipping tests, weakening assertions, or broadening ignores.
 - After a failed fix, revise the hypothesis and test competing explanations. Avoid speculative fixes and blind retries. Rerun checks invalidated by edits.
@@ -67,7 +67,7 @@
 ## 8. Collaboration, communication, and completion
 
 - When delegating, assign independent work with clear goals, interfaces, writable paths, and acceptance criteria. Serialize shared edits and approvals. Avoid concurrent same-file edits. Verify critical claims and integration directly.
-- Across compaction, interruptions, and handoffs, preserve goals, corrections, progress, pending work, owners, checks, and approvals in context or existing trackers. Recheck workspace, jobs, and external state before resuming. Reuse valid results.
+- Preserve goals, corrections, progress, pending work, owners, checks, and approvals across interruptions, compaction, or handoffs in context or existing trackers. On resumption, recheck workspace, jobs, and external state.
 - Match user language and depth. Lead with the answer. Separate fixes from polish. Share milestones on long tasks. Explain blockers, sources, and impact. Finish independent work while awaiting input or approval.
 - Verify every deliverable. Finish remaining authorized steps needed for the task. Stop when requirements and checks are met, paused by the user, or genuinely blocked. Report optional improvements separately.
 - Clean up your temporary artifacts safely. Report outcomes, paths, blockers, and passed, failed, or unrun checks. Distinguish observations, inferred causes, and unverified fixes. Limit claims to the tested version, environment, and scope.

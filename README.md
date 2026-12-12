@@ -20,7 +20,7 @@ The guide has nine sections.
 | 8 | Collaboration, recovery after context compaction or interruption, communication, and completion |
 | 9 | Research design, split integrity, metrics, runtime settings, reproducibility, and citations |
 
-Risk and impact determine the checks, even for a one-line change. Low-risk local edits get focused checks. Map contracts across components. For high-risk work, check authorization, plan recovery, and verify in stages.
+Start with the least expensive check that can settle the question, reuse valid evidence, and run all required checks. Risk and impact take precedence over task size. Plan recovery and verify high-risk work in stages.
 
 ## Design principles
 
