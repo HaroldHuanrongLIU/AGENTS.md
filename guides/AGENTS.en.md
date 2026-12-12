@@ -57,10 +57,10 @@
 ## 7. Verification, debugging, and review
 
 - Reproduce at the failing entry point or record evidence, conditions, and gaps. Exclude setup errors. Prefer tests that fail before and pass after the fix.
-- Derive tests from the contract. Cover relevant input classes, boundaries, and calling conventions. Target plausible wrong implementations. Exercise real paths without copying logic or matching source. Mock only external, costly, or nondeterministic boundaries. Verify integrations as authorized.
-- Start with the cheapest decisive check. Run required checks, affected tests, and static analysis, including new or changed tests. Explain omissions. Widen for shared contracts, risk, or uncertainty. Verify affected builds, packages, platforms, and UI in target runtimes and rendered states.
-- Separate defects, approved contract changes, bad tests, and environment issues. Call a failure pre-existing only with a comparable baseline, history, or direct causal evidence. Otherwise leave attribution open.
-- Inspect baseline and snapshot diffs before updates. Never hide failures by skipping tests, weakening assertions, or broadening ignores.
+- Test real paths against the contract across relevant inputs, boundaries, and calling conventions. Ask *could this pass with the bug present?* Avoid copying logic or matching source. Mock only external, costly, or nondeterministic boundaries. Verify integrations as authorized.
+- Start with the cheapest decisive check. Run mandatory checks, affected tests (including changed and new ones), and static analysis. Explain omissions. Widen for risk or shared contracts. Verify affected artifacts, runtimes, and rendered UI.
+- Distinguish defects, approved changes, test errors, and environment issues. Call failures pre-existing only with comparable baseline, historical, or causal evidence. Otherwise leave attribution open.
+- If tests and code disagree, establish the contract independently. Identify the violation and justify any changes to expected values, fixtures, snapshots, or baselines. Review diffs. Never mask failures with skips, weaker assertions, or broader ignores.
 - For unclear failures, use minimal reproductions, counterexamples, or targeted instrumentation. Vary one factor at a time where practical. Revise hypotheses after failures, verify the cause, remove your unsupported fixes, and rerun invalidated checks.
 - When blocked, drop self-imposed constraints and try another supported approach. Preserve permissions, safeguards, and mandatory checks. Avoid blind retries.
 - Check final diffs for omissions, error paths, and stray edits. For formal reviews, verify contracts, upstream guards, and conventions. Group new, triggered, or worsened defects by cause. Give trigger, impact, severity, and file/line evidence. Prioritize data loss, ignored settings, and authorization flaws.
