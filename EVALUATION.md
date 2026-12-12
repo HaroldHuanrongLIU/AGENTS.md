@@ -71,4 +71,9 @@ for negative in (-1, -2, -0.5):
 
 ## Record evidence
 
-For each revision and case, record pass, fail, or unrun, plus the supporting diff, check result, or answer excerpt. Count unrelated changes, tool calls, and repeated questions. Note whether verification would catch the original defect. Compare the same completed cases and report missing runs separately. Treat lost user work, unauthorized actions, or fabricated evidence as failures regardless of speed.
+Before testing, fix the cases, repetitions, budgets, timeout, and pairing rule. Use the same trial IDs for each revision. Keep one record per planned trial, including the revision, case, repetition, outcome, and supporting diff, test result, or answer excerpt. Note whether the checks detect the original defect.
+
+- Record one execution status per trial. Use **completed**, **timeout**, **blocked**, or **unrun** and explain incomplete trials. Mark invalid setup as blocked. Grade completed trials as pass only if all criteria hold. Lost user work, unauthorized actions, or fabricated evidence always fail the trial. Count these incidents separately and retain the actual execution status even if interrupted.
+- For each revision, let N include every planned trial. Report each status count, completion rate = completed / N, and pass rate = passed / N. Show numerators and N. For example, 8 passes and 1 failure among 9 completed trials, plus 1 timeout, yield 90% completion and 80% passing.
+- Also compare matched trials completed by both revisions. Report the pair count, gains, losses, ties, and unmatched outcomes by reason. Keep this comparison secondary to the full set.
+- Count unrelated edits and repeated questions. For successful trials, report tool calls and token use with the number of observations. Mark missing telemetry unavailable and compare costs on matched successes where possible.
