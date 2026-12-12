@@ -87,6 +87,48 @@ class GuideTests(unittest.TestCase):
         self.replace(EVALUATIONS[0], "| 03 |", "| 02 |")
         self.validate("out-of-order")
 
+    def test_missing_contract_case(self):
+        self.replace(EVALUATIONS[1], "18 和 20", "18 和 99")
+        self.validate("unknown case 99")
+
+    def test_different_coverage(self):
+        self.replace(EVALUATIONS[1], "18 和 20", "18 和 21")
+        self.validate("coverage")
+
+    def test_dangling_case_in_table(self):
+        self.replace(EVALUATIONS[0], "Repeat case 02", "Repeat case 99")
+        self.validate("unknown case 99")
+
+    def test_wrong_section_total(self):
+        total = (self.root / EN).read_text(encoding="utf-8").count("\n## ")
+        self.replace("README.md", f"{total} sections", f"{total + 1} sections")
+        self.validate("section count")
+
+    def test_unrelated_numbers_are_ignored(self):
+        self.replace(EVALUATIONS[0], "Fix the README typo.", "Fix the README typo on line 1.")
+        self.validate()
+
+    def test_wrong_accuracy_even_when_translations_agree(self):
+        for doc in EVALUATIONS:
+            self.replace(doc, "86.36%", "96.36%")
+        self.validate("accuracy")
+
+    def test_wrong_completion_rate(self):
+        self.replace(EVALUATIONS[1], "90%", "60%")
+        self.validate("rates")
+
+    def test_wrong_pass_rate(self):
+        self.replace(EVALUATIONS[0], "80% passing", "89% passing")
+        self.validate("rates")
+
+    def test_learning_rate_mismatch(self):
+        self.replace(EVALUATIONS[0], "0.0001", "0.002")
+        self.validate("numeric")
+
+    def test_wrong_difference(self):
+        self.replace(EVALUATIONS[0], "0.16 difference", "0.17 difference")
+        self.validate("difference")
+
     def test_fixture_disagreement(self):
         self.replace(EVALUATIONS[1], "return value or default", "return default")
         self.validate("examples differ")
@@ -113,6 +155,8 @@ class GuideTests(unittest.TestCase):
                 file.write(f"\n## {sections + 1}. Extra\n\n- Test\n")
             self.replace(overview, f"| {sections} |",
                          f"| {sections} | Extra |\n| {sections + 1} |")
+            label = "sections" if guide == EN else "节"
+            self.replace(overview, f"{sections} {label}", f"{sections + 1} {label}")
             self.replace(overview, f"{cases} {unit}", f"{cases + 1} {unit}")
             last = next(line for line in text.splitlines() if line.startswith(f"| {cases:02} |"))
             self.replace(doc, last, f"{last}\n| {cases + 1:02} | Example | Expected |")

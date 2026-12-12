@@ -6,7 +6,7 @@ A reusable, single-file guide for coding and research agents, available in [Engl
 
 ## What the guide covers
 
-The guide has nine sections.
+The guide has 9 sections.
 
 | Section | Coverage |
 | --- | --- |

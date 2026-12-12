@@ -5,6 +5,7 @@ import inspect
 import re
 import sys
 from collections import Counter
+from decimal import Decimal
 from pathlib import Path
 from textwrap import dedent
 from urllib.parse import unquote, urlsplit
@@ -64,6 +65,48 @@ def numbered_rows(name, text):
     return rows
 
 
+def case_references(name, text, ids):
+    coverage = re.findall(r"^\*\*(?:Contract cases|契约检查场景)\*\* (.+)$", text, re.M)
+    require(len(coverage) == 1, f"{name} needs one contract coverage list")
+    covered = re.findall(r"\d+", coverage[0])
+    require(covered and len(set(covered)) == len(covered), f"{name} invalid contract coverage")
+    refs = re.findall(r"(?:\bcase|场景)\s+(\d+)", text, re.I)
+    for ref in covered + refs:
+        require(ref in ids, f"{name} cites unknown case {ref}")
+    return sorted(covered), refs
+
+
+def numeric_examples(name, text, rows):
+    # Only these examples have a defined numeric schema. Other prose may vary by language.
+    def numbers(line):
+        return tuple(map(Decimal, re.findall(r"-?\d+(?:\.\d+)?", line)))
+
+    by_id = dict(rows)
+    require({"16", "22", "23"} <= by_id.keys(), f"{name} missing numeric examples")
+    comparison, accuracy, settings = (numbers(by_id[key]) for key in ("16", "22", "23"))
+    require(len(comparison) == 5 and comparison[2] - comparison[0] == comparison[4],
+            f"{name} case 16 has an incorrect mean difference")
+    require(len(accuracy) == 8, f"{name} case 22 needs two batches and both accuracy results")
+    a, n, b, m, hits, total, weighted, unweighted = accuracy
+    require(n > 0 and m > 0 and 0 <= a <= n and 0 <= b <= m
+            and (hits, total) == (a + b, n + m)
+            and weighted == round(100 * hits / total, 2)
+            and unweighted == round(50 * (a / n + b / m), 2),
+            f"{name} case 22 has incorrect accuracy")
+    require(len(settings) == 3, f"{name} case 23 needs three learning rates")
+
+    examples = [numbers(line) for line in text.splitlines() if " / N" in line]
+    require(len(examples) == 1 and len(examples[0]) == 6, f"{name} missing example rates")
+    completed, passed, failed, timeout, completion_rate, pass_rate = examples[0]
+    planned = completed + timeout
+    require(all(x >= 0 and x == int(x) for x in examples[0][:4])
+            and completed == passed + failed and planned > 0
+            and completion_rate == round(100 * completed / planned, 2)
+            and pass_rate == round(100 * passed / planned, 2),
+            f"{name} incorrect completion or pass rates")
+    return comparison, accuracy, settings, examples[0]
+
+
 def evaluation_examples(name, text):
     rows = numbered_rows(name, text)
     cases = []
@@ -73,7 +116,8 @@ def evaluation_examples(name, text):
                 f"{name} case {number} needs a task and pass criteria")
         cases.append((number, inline_code(row)))
     blocks = re.findall(r"^```python\n(.*?)^```$", text, re.M | re.S)
-    return cases, blocks
+    references = case_references(name, text, {number for number, _ in rows})
+    return cases, blocks, references, numeric_examples(name, text, rows)
 
 
 # These examples mirror the two Python blocks in EVALUATION.md. Compare their
@@ -166,14 +210,20 @@ def main():
 
         readme = f"README{suffix}.md"
         overview = read_document(readme)
-        require(len(numbered_rows(readme, overview)) == len(layout), f"{readme} section count differs")
+        require(len(numbered_rows(readme, overview)) == len(layout)
+                and re.search(rf"\b{len(layout)}\s*(?:sections\b|节)", overview),
+                f"{readme} section count differs")
         evaluation = f"EVALUATION{suffix}.md"
-        cases, blocks = evaluation_examples(evaluation, read_document(evaluation))
+        examples = evaluation_examples(evaluation, read_document(evaluation))
+        cases = examples[0]
         require(re.search(rf"\b{len(cases)}\s*(?:cases\b|个场景)", overview), f"{readme} case count differs")
-        evaluations.append((cases, blocks))
+        evaluations.append(examples)
 
     require(layouts[0] == layouts[1], "Guide sections, rule counts, references or inline code differ")
-    require(evaluations[0] == evaluations[1], "Evaluation case IDs or examples differ")
+    english, chinese = evaluations
+    require(english[:2] == chinese[:2], "Evaluation case IDs or examples differ")
+    require(english[2] == chinese[2], "Evaluation case references or contract coverage differ")
+    require(english[3] == chinese[3], "Evaluation numeric examples differ")
     caught = check_examples(evaluations[0][1])
     print(f"OK: {len(layout)} sections, {sum(map(len, layout))} rules, {len(cases)} cases. "
           f"Reference passed and {caught} faulty variants were rejected.")
