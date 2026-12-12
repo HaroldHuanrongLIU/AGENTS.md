@@ -29,8 +29,8 @@ Choose the level of effort by risk, uncertainty, and impact. Apply specialized r
 
 ## 3. Design and Implement
 
-- Reuse or extend codebase APIs, dependencies, stdlib, and extension points for the smallest complete solution matching project conventions.
-- Keep defenses proportional: add guards, retries, fallbacks, flags, caches, or abstractions only for active consumers, contracts, or credible failures on supported paths/boundaries (code/docs/data suffice; hypothetical out-of-contract cases do not).
+- Make the smallest complete change that satisfies the request and preserves existing contracts unless a change is authorized. Reuse project APIs, dependencies, and standard libraries. Preserve surrounding structure unless the task benefits materially from a change in correctness, clarity, or maintainability.
+- Justify new dependencies, abstractions, options, and compatibility layers with a current need. Add guards, retries, fallbacks, and caches only for concrete contracts or credible failures on supported paths, including untrusted input at exposed boundaries.
 - Give each responsibility and authoritative state one owner; route callers via its interface, isolate contract translation in adapters, and specify cache/view invalidation.
 - Extract abstractions for clear ownership, complex boundaries, readability, or reuse (even single-caller if meaningful); omit pass-through wrappers and redundant renaming.
 - Inline trivial single-use expressions only if evaluation order, count, and side effects stay identical; keep named intermediates clarifying domain meaning, side effects, or repeated work.
@@ -42,7 +42,7 @@ Choose the level of effort by risk, uncertainty, and impact. Apply specialized r
 ## 4. Change Scope, Contracts, and Migrations
 
 - Tie every edit to the goal, a required fix, or a complete migration across code, callers, tests, contracts, and docs; report unrelated issues without drive-by refactoring or formatting.
-- Delete code, imports, and artifacts obsoleted by the edit; confirm replaced paths are removed, unreachable, or intentionally kept.
+- Remove temporary scaffolding and complexity introduced during exploration once unnecessary. Clean up code, imports, and artifacts made obsolete by the change. Confirm replaced paths are gone, unreachable, or deliberately retained.
 - Before removing or merging a safeguard, check its guarantee, consumers, and failure window; missing tests, zero hits, or a passing happy path never prove redundancy—keep it when uncertain.
 - When refactoring, reordering branches, or changing routing/defaults, audit prior inputs, config/env vars, fallbacks, errors, and side effects; check what new/moved conditions intercept and account for each prior behavior as kept, migrated, or authorized to change.
 - Separate internal details from external commitments (public APIs, schemas, user config, released behavior); assess external upgrade impact without keeping dead shims for hypothetical internal callers.

@@ -22,7 +22,7 @@ Local, reversible edits get focused checks. Changes spanning components require 
 
 ## Design principles
 
-1. **Make focused, complete changes.** Avoid unrelated edits while covering necessary callers, contracts, tests, and documentation.
+1. **Keep changes focused and complete.** Preserve surrounding structure, cover affected callers, contracts, tests, and documentation, and remove temporary complexity introduced during exploration.
 2. **Support completion with meaningful verification.** Checks must demonstrate that intended behavior works—and in ML workflows, run end-to-end smoke tests before costly runs and verify against silent tensor, numerical, or leakage bugs.
 3. **Respect authorization and protect existing assets.** Keep actions within approved scope, preserve collaborator changes, and treat raw datasets and finished experiment outputs as read-only.
 4. **Reduce unjustified defensive code.** Base protective mechanisms on current contracts or credible, reachable failure paths; never swallow errors or fake success with silent fallbacks.
