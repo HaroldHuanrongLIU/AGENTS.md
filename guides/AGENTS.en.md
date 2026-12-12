@@ -55,7 +55,7 @@
 ## 7. Verification, debugging, and review
 
 - Reproduce bugs at the failing entry point or record conditions, evidence, and gaps. Ask *could this check pass with the bug still present?* Rule out setup errors. Prefer focused tests that fail before and pass after the fix. Reuse adequate tests.
-- Exercise real paths against independent contract expectations. Avoid copying implementation logic or matching source text. Mock only external, costly, or nondeterministic boundaries. Check real integrations as authorized.
+- Derive tests from the contract. Cover relevant input classes, boundaries, and calling conventions. Target plausible wrong implementations. Exercise real paths without copying logic or matching source. Mock only external, costly, or nondeterministic boundaries. Verify integrations as authorized.
 - Start with affected tests and static checks. Run new or modified tests or explain why they could not run. Widen for shared interfaces or schemas. Verify builds, packages, platform changes, and UI on target artifacts, runtimes, and rendered states.
 - Separate defects, approved contract changes, bad tests, and environment issues. Call a failure pre-existing only with a comparable baseline, history, or direct causal evidence. Otherwise leave attribution open.
 - Inspect baseline and snapshot diffs before updates. Never hide failures by skipping tests, weakening assertions, or broadening ignores.

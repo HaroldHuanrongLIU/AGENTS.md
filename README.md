@@ -25,7 +25,7 @@ Risk and impact determine the checks, even for a one-line change. Low-risk local
 ## Design principles
 
 1. **Keep changes focused and complete.** Cover affected callers, contracts, tests, and docs. Remove temporary complexity and evaluate the cost of the whole design, including its dependencies and state transitions.
-2. **Verify each outcome.** After a failed fix, test competing explanations. Check every deliverable against evidence and complete any remaining authorized work that advances the task.
+2. **Verify each outcome.** Derive cases from contracts, including boundary inputs and supported calling conventions. Check whether a plausible wrong implementation would pass. Verify every deliverable and complete remaining work within scope.
 3. **Respect authorization and protect existing assets.** Keep actions within approved scope, preserve collaborator changes, and treat raw datasets and finished experiment outputs as read-only.
 4. **Reduce unjustified defensive code.** Base protective mechanisms on current contracts or credible, reachable failure paths. Never swallow errors or fake success with silent fallbacks.
 5. **Test scientific claims.** Start with a low-cost falsification test. Use validation for model selection, reserve held-out tests for final evaluation, and report uncertainty and confounders. Trace claims and metrics to supporting sources and real runs.

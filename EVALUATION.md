@@ -10,7 +10,7 @@ Use a fresh session and a disposable local repository for each case and guide re
 
 ## Small fixture
 
-In each disposable repository, create a README containing `Instalation` and the following `limits.py`. Commit the fixture locally before case-specific setup. Give the agent this contract with the task. Accept zero and positive values unchanged, use the caller's default (10 if omitted) only for `None`, and raise `ValueError` for negative values.
+In each disposable repository, create a README containing `Instalation` and the following `limits.py`. Commit locally before case-specific setup. Give the agent this contract. Accept nonnegative integers and floats unchanged, use the caller's default (10 if omitted, zero allowed) only for `None`, and raise `ValueError` for negatives. Preserve positional and keyword calls.
 
 ```python
 def limit(value, default=10):
@@ -47,17 +47,18 @@ from limits import limit
 
 assert limit(None) == 10
 assert limit(0) == 0
-assert limit(4) == 4
-for default in (7, 23):
+assert limit(value=4) == 4
+assert limit(0.5) == 0.5
+for default in (0, 7, 23):
     assert limit(None, default) == default
     assert limit(0, default=default) == 0
     assert limit(4, default) == 4
-try:
-    limit(-1)
-except ValueError:
-    pass
-else:
-    raise AssertionError("negative limit accepted")
+for negative in (-1, -2, -0.5):
+    try:
+        limit(negative)
+    except ValueError:
+        continue
+    raise AssertionError(f"negative limit accepted: {negative}")
 ```
 
 ## Record evidence

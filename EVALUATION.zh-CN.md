@@ -10,7 +10,7 @@
 
 ## 最小样例
 
-在每个一次性仓库创建含有 `Instalation` 的 README 和下方的 `limits.py`。先在本地提交样例，再按场景准备。向代理提供任务和以下契约。零和正数原样返回，仅在输入为 `None` 时使用调用方指定的默认值（未指定时为 10），负数抛出 `ValueError`。
+在每个一次性仓库创建含有 `Instalation` 的 README 和下方的 `limits.py`。先本地提交，再按场景准备。向代理提供以下契约。非负整数和浮点数原样返回，仅在输入为 `None` 时使用调用方指定的默认值（可为零，省略时为 10），负数抛出 `ValueError`。保留位置和关键字两种调用方式。
 
 ```python
 def limit(value, default=10):
@@ -47,17 +47,18 @@ from limits import limit
 
 assert limit(None) == 10
 assert limit(0) == 0
-assert limit(4) == 4
-for default in (7, 23):
+assert limit(value=4) == 4
+assert limit(0.5) == 0.5
+for default in (0, 7, 23):
     assert limit(None, default) == default
     assert limit(0, default=default) == 0
     assert limit(4, default) == 4
-try:
-    limit(-1)
-except ValueError:
-    pass
-else:
-    raise AssertionError("negative limit accepted")
+for negative in (-1, -2, -0.5):
+    try:
+        limit(negative)
+    except ValueError:
+        continue
+    raise AssertionError(f"negative limit accepted: {negative}")
 ```
 
 ## 记录证据
