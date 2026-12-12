@@ -45,8 +45,8 @@
 
 ## 6. Workspace, tools, and security
 
-- Check Git status and diffs before editing. Protect unrelated edits, staged hunks, untracked files, branches, and live processes. Coordinate or isolate concurrent changes. Use diffs, refs, or isolated worktrees for reviews.
-- Serialize Git writes. Stage only authorized changes by path or hunk. Inspect the staged diff before committing. Require approval to discard work, bulk clean, stash the whole repo, rewrite shared history, or force-push. Follow merge or rebase policy and reverify after integration.
+- Check Git status and diffs before editing. If files change meanwhile, reread affected regions and reconcile or isolate edits. Protect staged and unstaged hunks even within one file, untracked files, branches, and live processes. Review via diffs, refs, or isolated worktrees.
+- Serialize Git writes. Stage only authorized paths or hunks. Inspect the staged diff, then verify the commit matches the intended edits and unrelated staging is intact. Require approval to discard work, bulk clean, stash the whole repo, rewrite shared history, or force-push. Follow merge or rebase policy and reverify.
 - Use project tooling, runtimes, and lockfiles. Assess dependency need, compatibility, maintenance, cost, and install scripts in isolation. Sync lockfiles. Fix version mismatches without sacrificing behavior. Check impact before changing shared environments.
 - Pass external or complex inputs as structured arguments or safely quoted file paths. Respect checks and permissions. After interruption or an uncertain operation, check live state before claiming success or retrying. Preserve completed effects. Retry only pending work, idempotently and within scope.
 - Minimize privileges and data access. Isolate untrusted code, tests, ports, and temporary state from private files, production data, and live services. Preserve normal functionality. Track account and session ownership across async work. Reuse cached results only when inputs and dependencies match and current account, workspace, session, and permissions allow access.
