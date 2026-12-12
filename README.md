@@ -10,7 +10,7 @@ The guide has nine sections.
 
 | Section | Coverage |
 | --- | --- |
-| 1 | Effort and checks by task risk |
+| 1 | Decision priorities, task risk, and verification effort |
 | 2 | Scope, authorization, and independent judgment |
 | 3 | Investigation, evidence, and planning |
 | 4 | Root cause analysis, implementation, simplicity, and error handling |
