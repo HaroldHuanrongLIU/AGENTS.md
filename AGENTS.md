@@ -4,4 +4,4 @@ These instructions apply only when maintaining this guide collection. For global
 
 - Edit [English](guides/AGENTS.en.md) and [简体中文](guides/AGENTS.zh-CN.md) together. Align each rule's scope, strength, triggers, exceptions, and references.
 - Treat rule changes as behavior changes. Check affected scenarios and keep both READMEs consistent with the guides.
-- Before delivery, check section and bullet parity, local links, and the 24 KB limit per guide. Keep the root files for repository maintenance only.
+- Before delivery, run `python3 scripts/validate_guides.py` and review semantic parity separately. Keep the root files for repository maintenance only.

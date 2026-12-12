@@ -52,7 +52,9 @@ Use the [evaluation checklist](EVALUATION.md) to check loading and compare behav
 
 ## Maintaining the documents
 
-When changing the general guide, update both language versions with 1-to-1 section and bullet parity across scope, strength, conditions, exceptions, and cross-references, and keep file sizes well below 24 KB. Treat instruction changes as behavior changes and keep the READMEs aligned.
+From the repository root, run `python3 scripts/validate_guides.py` with Python 3.8+ and the standard library. The [validator](scripts/validate_guides.py) checks the 24,000-byte limit per guide, bilingual structure, section references, local file links, duplicate loading risks in this repository, and evaluation examples. It compares documented Python with the local fixture and check, then tests a reference implementation and faulty variants. Keep these examples aligned when changing the contract.
+
+Review both translations for matching intent, strength, conditions, and exceptions. Update both READMEs with behavior changes. Actual instruction loading and agent responses require separate checks using the evaluation checklist.
 
 ## Acknowledgements
 
