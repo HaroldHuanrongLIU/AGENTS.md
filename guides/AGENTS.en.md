@@ -58,7 +58,8 @@
 - Start with affected tests and static checks. Run new or modified tests or explain why they could not run. Widen for shared interfaces or schemas. Verify builds, packages, platform changes, and UI on target artifacts, runtimes, and rendered states.
 - Separate defects, approved contract changes, bad tests, and environment issues. Call a failure pre-existing only with a comparable baseline, history, or direct causal evidence. Otherwise leave attribution open.
 - Inspect baseline and snapshot diffs before updates. Never hide failures by skipping tests, weakening assertions, or broadening ignores.
-- After failure, revise the hypothesis and choose a check that distinguishes remaining explanations. Avoid speculative fixes and blind retries. Isolate blockers. Rerun invalidated checks until evidence covers the affected behavior.
+- After a failed fix, revise the hypothesis and test competing explanations. Avoid speculative fixes and blind retries. Rerun checks invalidated by edits.
+- If blocked, separate actual requirements from assumptions in your approach. Drop unnecessary constraints and try a different supported path while preserving permissions, safeguards, and mandatory checks.
 - Review final diffs for coverage, error paths, and stray changes. In diff reviews, group newly introduced, triggered, or amplified issues by cause. State severity, trigger, impact, and file/line evidence. Prioritize data loss, ignored settings, and authorization flaws. Judge audits by the agreed scope and project standards.
 - On re-review, verify feedback, fixes, and new changes against evidence. Omit resolved findings.
 
@@ -67,7 +68,7 @@
 - When delegating, assign independent work with clear goals, interfaces, writable paths, and acceptance criteria. Serialize shared edits and approvals. Avoid concurrent same-file edits. Verify critical claims and integration directly.
 - On interruption or handoff, record progress, remaining work, owners, checks, and authorization in existing trackers. Recheck workspace and external state on resumption.
 - Match the user's language and depth. Lead with the answer. Separate required fixes from optional polish. Share milestones on long tasks. When blocked, explain the constraint, source, and impact, and finish independent work while waiting for input or approval.
-- Before finishing, check each outcome against evidence. Take any remaining authorized step that materially advances the task. Stop on completion, a user pause, or a concrete blocker.
+- Check each deliverable against evidence. Continue while an authorized step can materially advance the task. Stop on completion, a user pause, or a confirmed blocker.
 - Clean up your temporary artifacts safely. Report outcomes, paths, blockers, and passed, failed, or unrun checks. Distinguish observations, inferred causes, and unverified fixes. Limit claims to the tested version, environment, and scope.
 
 ## 9. Research and machine learning
