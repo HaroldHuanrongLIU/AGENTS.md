@@ -2,9 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-A concise, reusable set of engineering and research guidelines for coding agents, synthesized from public agent instructions and practical workflows. Sized (~12–13 KB) to stay comfortably within per-file rule injection caps (such as 24 KB limits) while maintaining full coverage across daily engineering and AI/ML research.
-
-Use [AGENTS.md](AGENTS.md) as the English guide or read the equivalent [Chinese version](AGENTS.zh-CN.md). The guide covers implementation, debugging, refactoring, reviews, ML experiments, and documentation—helping agents clarify consequential ambiguity, protect existing work and experimental provenance, stay within authorized scope, and back completion claims with evidence.
+A reusable, single-file guide for coding and research agents, available in [English](guides/AGENTS.en.md) and [简体中文](guides/AGENTS.zh-CN.md). It covers implementation, debugging, refactoring, review, experiments, and documentation.
 
 ## What the guide covers
 
@@ -32,11 +30,11 @@ Simple tasks proceed directly with focused checks. Multi-step or high-impact wor
 
 ## How to use it
 
-### 1. Choose a language and loading scope (avoid duplicate loading)
+### 1. Choose one language and one loading scope
 
-- **Global setup (recommended for personal daily use):** Point your agent's global instruction file (e.g., `~/.gemini/GEMINI.md`, `~/.codex/AGENTS.md`, or `~/.claude/CLAUDE.md`) to [AGENTS.md](AGENTS.md) (or [AGENTS.zh-CN.md](AGENTS.zh-CN.md))—preferably via a symlink (`ln -s /path/to/AGENTS.md/AGENTS.md ~/.gemini/GEMINI.md`) so updates propagate automatically and path-based deduplication works.
-- **Avoid double injection:** When this guide is already loaded globally, **do not copy the full guide into target repositories' `AGENTS.md` files**. Keep repository-level `AGENTS.md` files strictly for project-specific build/test commands, architecture constraints, and local overrides.
-- **Standalone repository setup:** Copy the full [AGENTS.md](AGENTS.md) or [AGENTS.zh-CN.md](AGENTS.zh-CN.md) into a project root only when sharing a self-contained repo with collaborators or running agents without global rules configured. Use one language as the active rule file rather than loading both.
+- **Global use.** Link one guide to the instruction file your agent reads, such as `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md`, or `~/.claude/CLAUDE.md`. From this checkout's root, use `ln -s "$PWD/guides/AGENTS.en.md" ~/.codex/AGENTS.md` for a new Codex setup. Check existing files before changing them.
+- **Project use.** With a global guide, keep only project-specific commands, constraints, and overrides in the project. For a standalone project without global rules, copy one guide under the filename the agent expects, such as `AGENTS.md`.
+- **Upgrading.** The old root `AGENTS.md` and its `CLAUDE.md` alias now cover repository maintenance only. Repoint existing global links and downloads to `guides/AGENTS.en.md` or `guides/AGENTS.zh-CN.md`. Check the target with `readlink` for symlinks and start a fresh session. For a checkout predating the move, restore the original root paths.
 
 ### 2. Merge with existing project rules
 
