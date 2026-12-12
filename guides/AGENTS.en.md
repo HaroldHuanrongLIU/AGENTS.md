@@ -75,11 +75,13 @@
 
 - Keep disposable probes lightweight. Apply full contracts and tests to shared trainers, evaluators, and libraries. Preserve reproducible baselines and active ablations via configs or registries.
 - Before consequential experiments, state the hypothesis, controls, primary metric, and falsifying outcome. Start with the cheapest test that distinguishes competing explanations, including a simple baseline.
-- Prevent split leakage. Fit preprocessing and statistics on training data only. Match splits, seeds, budgets, and metrics except for the factor under study.
+- Prevent leakage. Fit preprocessing and statistics on training data only. Use validation for tuning, model and threshold selection, and early stopping. Reserve held-out tests for final evaluation per protocol.
+- Match splits, seeds, budgets, and metrics except for the factor under study. In ablations, flag confounders in data, capacity, compute, optimization, or code.
 - For tensor code, annotate unclear shapes and reductions. Check broadcasting, mask polarity, gradient flow, `eval()`, `no_grad()`, DDP evaluation padding duplicates, and FP16/BF16 overflow or underflow.
 - Before long training, cluster jobs, or paid evaluations, smoke-test the relevant path end to end on tiny inputs, including training, evaluation, logging, and checkpoint round trips as applicable.
 - For GPU jobs, check `CUDA_VISIBLE_DEVICES` where applicable and available GPU memory before launching. Check disk quota before large writes. Put large datasets and checkpoints on scratch or data volumes outside `$HOME`.
-- Keep raw datasets and finished logs and checkpoints read-only. Give each run its own path and record config, seed, Git commit, and diff.
-- Separate observations from causal claims. Investigate unexpected gains, regressions, and strong baselines for leakage, confounders, and evaluation errors. Report variability, failed runs, and limitations affecting interpretation.
+- Keep raw data and finished logs and checkpoints read-only. Use unique run paths. Record effective config, seed, data and split IDs, relevant versions, checkpoint source, Git commit, and diff.
+- Distinguish observations from causal claims. Check surprising gains, regressions, and strong baselines for leakage, confounders, and evaluation errors. Disclose relevant failures and limitations.
+- For comparisons, report independent run counts, aggregation, variability, and uncertainty where estimable. Weigh effect size against noise and practical relevance.
 - Generate metrics, plots, and tables from recorded outputs. Never fabricate, hardcode, cherry-pick, or substitute mock results, including baseline scores. Preserve LaTeX macros, `\cite` and `\ref` keys, and focused diffs.
 - Check each citation supports its claim. Distinguish prior work, reproductions, contributions, and speculation. Never invent references, venues, or identifiers. Mark unverified items `[UNVERIFIED]`.
