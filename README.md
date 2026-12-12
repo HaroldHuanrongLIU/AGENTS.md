@@ -26,7 +26,7 @@ Risk and impact determine the checks, even for a one-line change. Low-risk local
 
 1. **Keep changes focused and complete.** Cover the callers, contracts, tests, and docs needed for the goal. Remove temporary complexity and flag adjacent improvements separately.
 2. **Verify each outcome.** Derive cases from contracts, including boundary inputs and supported calling conventions. Check whether a plausible wrong implementation would pass. Verify every deliverable and complete remaining work within scope.
-3. **Respect authorization and protect existing assets.** Keep actions within approved scope, preserve collaborator changes, and treat raw datasets and finished experiment outputs as read-only.
+3. **Respect authorization and protect existing assets.** Verify prior effects before retrying. Preserve collaborator changes and keep raw data and finished experiment outputs read-only.
 4. **Reduce unjustified defensive code.** Base protective mechanisms on current contracts or credible, reachable failure paths. Never swallow errors or fake success with silent fallbacks.
 5. **Test scientific claims.** Start with a low-cost falsification test. Use validation for model selection, reserve held-out tests for final evaluation, and report uncertainty and confounders. Trace claims and metrics to supporting sources and real runs.
 
