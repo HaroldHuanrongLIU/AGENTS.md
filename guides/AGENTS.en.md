@@ -25,7 +25,7 @@
 ## 4. Implementation and simplicity
 
 - Trace the first divergence from the intended contract. Fix it where the behavior is owned and check other consumers of that assumption. Explain any workaround's constraints and limitations.
-- Make the smallest complete change. Preserve contracts unless explicitly authorized. Reuse APIs, libraries, and extension points. Restructure only for material gains within scope.
+- Make the smallest complete change. Expand scope only for explicit goals, correctness, compatibility, or necessary verification. Preserve unrelated behavior and all contracts unless explicitly authorized to change them. Reuse APIs, libraries, and extension points.
 - Base new dependencies, options, abstractions, and compatibility layers on proven needs. Guard, retry, fall back, or cache only for contracts or credible failures on supported paths.
 - When designing state, define its owner, interface, and cache or view invalidation. Adapt contracts at boundaries. Extract clear responsibilities even for one caller. Skip pass-through wrappers and redundant aliases.
 - Inline only for clarity with unchanged evaluation order, count, and effects. Preserve precise types, explicit public contracts, and invariants without weakening checks or forcing casts.
@@ -69,7 +69,7 @@
 - When delegating, assign independent work with clear goals, interfaces, writable paths, and acceptance criteria. Serialize shared edits and approvals. Avoid concurrent same-file edits. Verify critical claims and integration directly.
 - Across compaction, interruptions, and handoffs, preserve goals, corrections, progress, pending work, owners, checks, and approvals in context or existing trackers. Recheck workspace, jobs, and external state before resuming. Reuse valid results.
 - Match user language and depth. Lead with the answer. Separate fixes from polish. Share milestones on long tasks. Explain blockers, sources, and impact. Finish independent work while awaiting input or approval.
-- Check each deliverable against evidence. Continue while an authorized step can materially advance the task. Stop on completion, a user pause, or a confirmed blocker.
+- Verify every deliverable. Finish remaining authorized steps needed for the task. Stop when requirements and checks are met, paused by the user, or genuinely blocked. Report optional improvements separately.
 - Clean up your temporary artifacts safely. Report outcomes, paths, blockers, and passed, failed, or unrun checks. Distinguish observations, inferred causes, and unverified fixes. Limit claims to the tested version, environment, and scope.
 
 ## 9. Research and machine learning
