@@ -17,7 +17,7 @@ The guide has nine sections.
 | 5 | Contracts, behavior comparisons during refactoring, migrations, and instruction maintenance |
 | 6 | Concurrent edits, commit verification, dependencies, tools, and security |
 | 7 | Controlled debugging, independent verification, self-review, and formal review findings |
-| 8 | Collaboration, recovery, communication, and completion milestones for asynchronous jobs |
+| 8 | Collaboration, recovery, concise reporting, and asynchronous completion criteria |
 | 9 | Research design, numerical checks, training recovery, reproducibility, and citations |
 
 Start with the least expensive check that can settle the question, reuse valid evidence, and run all required checks. Risk and impact take precedence over task size. Plan recovery and verify high-risk work in stages.
