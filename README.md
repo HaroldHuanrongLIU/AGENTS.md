@@ -10,7 +10,7 @@ The guide contains 13 sections:
 
 | Sections | Coverage |
 | --- | --- |
-| 1–2 | Task scope, authorization, context investigation, and planning |
+| 1–2 | Scope, authorization, independent judgment, investigation, and planning |
 | 3–4 | Design, implementation, proportionate defensive programming, change scope, contracts, and migrations |
 | 5–7 | Workspace protection, version control, dependencies, tools, security, and privacy |
 | 8–9 | Verification, failure diagnosis, self-review, and code review |
