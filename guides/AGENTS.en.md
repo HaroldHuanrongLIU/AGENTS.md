@@ -24,7 +24,8 @@
 
 ## 4. Implementation and simplicity
 
-- Make the smallest complete change that preserves contracts unless explicitly authorized to change them. Reuse existing APIs, libraries, and extension points. Preserve surrounding structure unless a change materially improves correctness, clarity, or maintenance within scope.
+- Trace the first divergence from the intended contract. Fix it where the behavior is owned and check other consumers of that assumption. Explain any workaround's constraints and limitations.
+- Make the smallest complete change. Preserve contracts unless a change is authorized. Reuse project APIs, libraries, and extension points. Restructure only for material gains in correctness, clarity, or maintainability within scope.
 - Justify new dependencies, options, abstractions, and compatibility layers with current needs. Add guards, retries, fallbacks, or caches only for contracts or credible failures on supported paths.
 - Give each responsibility and its state one owner. Use its interface, adapt contracts at boundaries, and define cache and view invalidation. Extract meaningful responsibilities even for one caller. Omit pass-through wrappers and redundant aliases.
 - Inline only when readability improves and evaluation order, count, and side effects stay intact. Preserve precise types, explicit public contracts, and invariants. Fix root causes without weakening checks or forcing casts.

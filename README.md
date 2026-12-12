@@ -13,7 +13,7 @@ The guide has nine sections.
 | 1 | Effort and checks by task risk |
 | 2 | Scope, authorization, and independent judgment |
 | 3 | Investigation, evidence, and planning |
-| 4 | Implementation, simplicity, and error handling |
+| 4 | Root cause analysis, implementation, simplicity, and error handling |
 | 5 | Contracts, refactoring, migrations, and instruction maintenance |
 | 6 | Workspace protection, Git, dependencies, tools, and security |
 | 7 | Verification, debugging, and review |
