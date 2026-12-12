@@ -76,12 +76,14 @@
 
 - Keep disposable probes lightweight. Apply full contracts and tests to shared trainers, evaluators, and libraries. Preserve reproducible baselines and active ablations via configs or registries.
 - Before consequential experiments, state the hypothesis, controls, primary metric, and falsifying outcome. Start with the cheapest test that distinguishes competing explanations, including a simple baseline.
-- Prevent leakage. Fit preprocessing and statistics on training data only. Use validation for tuning, model and threshold selection, and early stopping. Reserve held-out tests for final evaluation per protocol.
+- Check split independence by entity, group, or time. Look for duplicates, near-duplicates, and features unavailable at inference. Fit preprocessing and statistics on training data only. Use validation for tuning, checkpoint and threshold selection, and early stopping. Reserve held-out tests for final evaluation per protocol.
 - Match splits, seeds, budgets, and metrics except for the factor under study. In ablations, flag confounders in data, capacity, compute, optimization, or code.
-- For tensor code, annotate unclear shapes and reductions. Check broadcasting, mask polarity, gradient flow, `eval()`, `no_grad()`, DDP evaluation padding duplicates, and FP16/BF16 overflow or underflow.
+- For tensor code, annotate unclear shapes and reductions. Check broadcasting, mask polarity, gradient flow, `eval()`, `no_grad()`, and FP16/BF16 overflow or underflow.
+- Verify metric definitions, aggregation units, denominators, weighting, masking, and distributed reductions against the protocol. Check uneven batches and duplicate samples from DDP padding.
 - Before long training, cluster jobs, or paid evaluations, smoke-test the relevant path end to end on tiny inputs, including training, evaluation, logging, and checkpoint round trips as applicable.
 - Check GPU memory and applicable `CUDA_VISIBLE_DEVICES` before GPU jobs. Check quota before large writes. Follow host storage policy. Prefer designated data or scratch volumes.
-- Keep raw data and finished logs and checkpoints read-only. Use unique run paths. Record effective config, seed, data and split IDs, relevant versions, checkpoint source, Git commit, and diff.
+- Verify key settings at runtime where consumed. Check overrides, ignored options, and silent defaults.
+- Keep raw data and completed logs and checkpoints read-only. Use unique run paths. Record effective config, seed, data and split IDs, relevant versions, checkpoint source, Git commit, and diff.
 - Distinguish observations from causal claims. Check surprising gains, regressions, and strong baselines for leakage, confounders, and evaluation errors. Disclose relevant failures and limitations.
 - For comparisons, report independent run counts, aggregation, variability, and uncertainty where estimable. Weigh effect size against noise and practical relevance.
 - Generate metrics, plots, and tables from recorded outputs. Never fabricate, hardcode, cherry-pick, or substitute mock results, including baseline scores. Preserve LaTeX macros, `\cite` and `\ref` keys, and focused diffs.

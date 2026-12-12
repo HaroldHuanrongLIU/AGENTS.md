@@ -18,7 +18,7 @@ The guide has nine sections.
 | 6 | Concurrent edits, commit verification, dependencies, tools, and security |
 | 7 | Verification, failure attribution, debugging, and evidence for actionable review findings |
 | 8 | Collaboration, recovery after context compaction or interruption, communication, and completion |
-| 9 | Research design, ML checks, reproducibility, and citation verification |
+| 9 | Research design, split integrity, metrics, runtime settings, reproducibility, and citations |
 
 Risk and impact determine the checks, even for a one-line change. Low-risk local edits get focused checks. Map contracts across components. For high-risk work, check authorization, plan recovery, and verify in stages.
 
