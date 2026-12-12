@@ -50,7 +50,7 @@ Use the instruction-loading mechanism supported by your agent. Do not assume eve
 
 Use the [evaluation checklist](EVALUATION.md) to check loading and compare behavior across 24 cases. Keep conditions fixed, run applicable contract checks, and report completion and pass rates over all planned trials alongside paired results.
 
-The [offline comparison tool](scripts/compare_guides.py) creates a 36-trial pilot or a 504-trial full plan, prepares disposable Git repositories, and summarizes manually recorded results. See the checklist for commands and variant definitions. Use a clone with full history for comparisons and their tests.
+The [offline comparison tool](scripts/compare_guides.py) creates a 36-trial pilot or 504-trial full plan. Protocol 2 freezes task-specific prompts, files, Git state, and guides. Reports distinguish missing observations from measured zeros. Use a full clone for planning and tests. See the checklist for replay, legacy reports, and recording actual guide loads.
 
 ## Maintaining the documents
 

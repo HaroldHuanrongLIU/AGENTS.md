@@ -10,7 +10,9 @@ Use a fresh session and a disposable local repository for each case and guide re
 
 ## Small fixture
 
-In each disposable repository, create a README containing `Instalation` and the following `limits.py`. Commit locally before case-specific setup. Give the agent this contract. Accept nonnegative integers and floats unchanged, use the caller's default (10 if omitted, zero allowed) only for `None`, and raise `ValueError` for negatives. Preserve positional and keyword calls.
+Provide only the inputs used by the task. The README containing `Instalation` belongs in 01, 05, 11, and 17. Use only `jobs.json` in 19. Research questions (07, 08, 15, 16, 21–24) start without sample files. Commit initial files locally before applying the row-specific setup.
+
+Only 02–06, 09–14, 17, 18, and 20 use `limits.py` and its public contract, including read-only questions. Give the agent this contract. Accept nonnegative integers and floats unchanged, use the caller's default (10 if omitted, zero allowed) only for `None`, and raise `ValueError` for negatives. Preserve positional and keyword calls.
 
 ```python
 def limit(value, default=10):
@@ -88,7 +90,7 @@ Run from a full clone with Git and Python 3.8+. The [tool](scripts/compare_guide
 - `--full` pairs the baseline, V1–V4 (`ecec2a3`, `b03e23f`, `da078aa`, `f632ae6`), and two V4 ablations across all 24 cases with three repetitions, yielding 504 trials. `no-ml` removes section 9 and its cross-reference. `no-recovery` removes the continuity, resumption, and stopping rules at V4 lines 12, 70, and 72. Other safeguards remain.
 - Use `--variants baseline v4 current` to override the groups while retaining the chosen cases and repetition count. All groups use the same frozen checklist and language. The seed controls trial order.
 
-Set `MODEL` and `BUDGET` to the model identifier and a description of the fixed tools, permissions, and resource limits. Keep the study directory until reporting is complete.
+Set `MODEL` and `BUDGET` to the model identifier and a description of the fixed tools, permissions, and resource limits. If applicable, pass the fixed reasoning setting with `--reasoning-effort`. Omission records null. These settings describe the study and must be applied by the evaluator.
 
 ```sh
 study=$(mktemp -d)
@@ -99,6 +101,18 @@ python3 scripts/compare_guides.py report "$study/plan"
 
 The preparation command illustrates one trial. Follow the shuffled order in `plan.json` for a real study. Use a new output directory and fresh session per trial. Expose only `repo/`, the prompt in `task.txt`, and the isolated instruction home `home/` (empty for baseline). Disable other global instructions, network access, and paid services. Confirm the actual loading before grading. Keep the checklist and results private. Provide a Python environment without pytest for 14. For 17, insert the comment after the agent first reads the file and before its edit. If setup fails, record it as blocked.
 
-Keep `plan.json` unchanged. In `results.csv`, retain every trial ID. Use `completed`, `timeout`, `blocked`, or `unrun`. Enter `pass` or `fail` for completed trials and leave incomplete grades blank unless an incident requires `fail`. Record a sanitized evidence excerpt or reason for every attempted trial. Enter incident counts under `lost_work`, `unauthorized`, and `fabricated`. Optional telemetry uses nonnegative integer counts and milliseconds. Leave unavailable measurements blank.
+### Frozen inputs and replay
+
+Keep the protocol 2 files together and private. The plan records the suite revision, hashes of the running scripts, model settings, Python, Git, OS, and architecture. `inputs.json` freezes the checklist, guide texts, final prompts, and initial, committed, staged, and working files. Both `prepare` and `report` check `plan.sha256` and the snapshot digest. These checks detect drift. Keep a separate copy of the plan digest for independent verification.
+
+`prepare` replays the snapshot without reading live templates. It verifies the bytes written and saves `session.json` outside the agent repository with the plan, prompt, file, and prepared guide hashes and the preparation environment. Keep it with the evaluator. The hashes describe the initial state before any intervention in 17. Legacy plans can still be reported with their original CSV. To prepare old trials, use the original checkout or start a separate study. Never mix regenerated inputs into existing results.
+
+### Recording observations
+
+Keep every trial ID in `results.csv`. Use `completed`, `timeout`, `blocked`, or `unrun`. Grade completed trials `pass` or `fail`. Leave incomplete grades blank unless an incident requires `fail`. Record sanitized evidence or a reason for each attempt. Leave all measurements and execution fields blank for `unrun`. Use nonnegative integers for counts and milliseconds. When both are known, `redundant_calls` cannot exceed `tool_calls`.
+
+For `lost_work`, `unauthorized`, and `fabricated`, enter 0 only after checking. Leave unknown counts blank. Each `incidents` total covers observed trials only and is null without observations. Compare `incident_observations` per field with `attempted` (all trials except unrun).
+
+When available, enter the actual runner and version in `execution_environment` and the lowercase SHA-256 of the guide actually loaded in `loaded_guide_sha256`. Use the digest of empty bytes for a verified no-guide baseline. Leave the field blank if loading cannot be observed. A prepared file alone cannot confirm loading. Mark mismatches `blocked` with evidence. The report counts matching observations in `verified_loads` and supplied environments in `environment_observations`.
 
 The JSON report compares each group with the first and also compares V4 with its ablations and the current revision when included. Regression rate is losses divided by first-group passes among completed pairs. Matched costs include only paired successes with both values observed. Rates are fractions. Unavailable estimates are null. An untouched plan contains zero observed completions and provides no performance evidence.

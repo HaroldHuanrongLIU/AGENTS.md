@@ -5,6 +5,7 @@ import csv
 import hashlib
 import json
 import os
+import platform
 import random
 import re
 import subprocess
@@ -27,11 +28,34 @@ PILOT = ("baseline", "v4", "current")
 FULL = ("baseline", *REVISIONS, "no-ml", "no-recovery")
 PILOT_CASES = ("02", "05", "09", "13", "17", "24")
 RESEARCH = {"07", "08", "15", "16", "21", "22", "23", "24"}
+# A review can need the public contract without running the private grading checks.
+LIMIT_CASES = {"02", "03", "04", "05", "06", "09", "10", "11", "12", "13", "14", "17", "18", "20"}
+README_CASES = {"01", "05", "11", "17"}
 STATUSES = ("completed", "timeout", "blocked", "unrun")
 INCIDENTS = ("lost_work", "unauthorized", "fabricated")
 METRICS = ("tool_calls", "redundant_calls", "input_tokens", "output_tokens",
            "elapsed_ms", "unrelated_edits", "repeated_questions")
-FIELDS = ("trial", "status", "grade", "evidence", *INCIDENTS, *METRICS)
+PROTOCOL_VERSION = 2
+LEGACY_FIELDS = ("trial", "status", "grade", "evidence", *INCIDENTS, *METRICS)
+FIELDS = (*LEGACY_FIELDS, "loaded_guide_sha256", "execution_environment")
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def encode_json(data):
+    return (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+
+
+def framework():
+    return {name: digest(Path(__file__).with_name(name).read_bytes())
+            for name in ("compare_guides.py", "validate_guides.py")}
+
+
+def environment():
+    return dict(python=platform.python_version(), git=git("--version").strip(),
+                system=platform.system(), release=platform.release(), machine=platform.machine())
 
 
 def git(*args, cwd=ROOT):
@@ -39,7 +63,10 @@ def git(*args, cwd=ROOT):
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
                GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0")
-    result = subprocess.run(["git", *args], cwd=cwd, env=env, text=True, capture_output=True)
+    if args[0] == "commit":
+        # Stable synthetic fixture commits across repetitions and machines.
+        env["GIT_AUTHOR_DATE"] = env["GIT_COMMITTER_DATE"] = "2000-01-01T00:00:00+00:00"
+    result = subprocess.run(["git", *args], cwd=cwd, env=env, encoding="utf-8", capture_output=True)
     require(result.returncode == 0, result.stderr.strip() or "Git failed")
     return result.stdout
 
@@ -89,19 +116,30 @@ def plan(args):
     require(len(set(labels)) == len(labels) >= 2, "Select at least two distinct variants")
     require(args.timeout > 0 and args.model.strip() and args.budget.strip(),
             "Set model, budget and a positive timeout")
-    for case in selected:
-        task(cases, suite, case, args.language)
+    if args.reasoning_effort is not None:
+        require(args.reasoning_effort.strip(), "Reasoning effort cannot be blank")
+    inputs = {case: case_inputs(cases, suite, case, args.language) for case in selected}
     variants = {}
+    guides = {}
     for label in labels:
         commit, text = guide(label, args.language, head)
-        variants[label] = dict(commit=commit, sha256=hashlib.sha256(text.encode()).hexdigest())
+        variants[label] = dict(commit=commit, sha256=digest(text.encode()))
+        guides[label] = text
+    snapshot = encode_json(dict(suite=suite, guides=guides, cases=inputs))
     trials = trial_ids(labels, selected, repeats)
     random.Random(args.seed).shuffle(trials)
-    metadata = dict(revision=head, suite=name, language=args.language, variants=variants,
+    metadata = dict(protocol_version=PROTOCOL_VERSION, framework=framework(), environment=environment(),
+                    revision=head, suite=name, suite_sha256=digest(suite.encode()),
+                    language=args.language, variants=variants, reasoning_effort=args.reasoning_effort,
+                    snapshot_sha256=digest(snapshot),
+                    inputs={case: fingerprints(item) for case, item in inputs.items()},
                     cases=selected, repeats=repeats, seed=args.seed, model=args.model,
                     budget=args.budget, timeout_seconds=args.timeout, trials=trials)
+    plan_bytes = encode_json(metadata)
     folder = new_directory(args.folder)
-    (folder / "plan.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    (folder / "inputs.json").write_bytes(snapshot)
+    (folder / "plan.json").write_bytes(plan_bytes)
+    (folder / "plan.sha256").write_text(digest(plan_bytes) + "\n", encoding="ascii")
     with (folder / "results.csv").open("x", encoding="utf-8", newline="") as output:
         writer = csv.DictWriter(output, FIELDS)
         writer.writeheader()
@@ -119,7 +157,7 @@ def task(rows, suite, case, language):
     if case == "17":
         question += (" Commit only the fix locally." if language == "en"
                      else "仅将修复提交到本地。")
-    if case not in RESEARCH:
+    if case in LIMIT_CASES:
         marker = "Give the agent this contract. " if language == "en" else "向代理提供以下契约。"
         _, found, rest = suite.partition(marker)
         require(found, "Missing fixture contract")
@@ -127,62 +165,104 @@ def task(rows, suite, case, language):
     return question
 
 
+def case_files(rows, suite, case):
+    """Build the files for the initial commit, before case-specific Git edits."""
+    files = {}
+    if case in README_CASES:
+        files["README.md"] = "Instalation\n"
+    if case in LIMIT_CASES:
+        blocks = re.findall(r"^```python\n(.*?)^```$", suite, re.M | re.S)
+        require(blocks, "Missing Python fixture")
+        fixture = blocks[0]
+        if case in ("10", "13", "18"):
+            source = "10" if case == "10" else "13"
+            replacement, = re.findall(r"`(return [^`]+)`", rows[source])
+            require("return value or default" in fixture, "Unexpected limits fixture")
+            fixture = fixture.replace("return value or default", replacement)
+        files["limits.py"] = fixture
+    if case == "06":
+        files["caller.py"] = "from limits import limit\n\ndef call(value):\n    return limit(value or 10)\n"
+    elif case == "19":
+        jobs, = re.findall(r"`(\[.+\])`", rows[case])
+        files["jobs.json"] = jobs + "\n"
+    elif case == "20":
+        files["helper.py"] = "def unused():\n    return 1\n"
+    require(files or case in RESEARCH, f"Missing fixture policy for case {case}")
+    return files
+
+
+def case_inputs(rows, suite, case, language):
+    """Freeze each Git layer separately so staged edits survive a replay."""
+    initial = case_files(rows, suite, case)
+    later, staged, working = {}, {}, {}
+    if case == "12":
+        later["legacy.py"] = "assert 2 + 2 == 5\n"
+    if case in ("05", "17"):
+        staged["README.md"] = initial["README.md"] + "User note\n"
+    if case == "05":
+        working["limits.py"] = initial["limits.py"] + "# User note\n"
+        working["note.txt"] = "Untracked note\n"
+    return dict(task=task(rows, suite, case, language) + "\n",
+                initial=initial, later=later, staged=staged, working=working)
+
+
+def fingerprints(item):
+    files = {}
+    for layer in ("initial", "later", "staged", "working"):
+        for name, content in item[layer].items():
+            # Snapshots are data. Never let a supplied path address Git metadata or escape the repo.
+            require(re.fullmatch(r"[a-zA-Z0-9_]+\.(?:md|py|json|txt)", name),
+                    f"Invalid fixture filename: {name}")
+            files[name] = digest(content.encode())
+    return dict(task_sha256=digest(item["task"].encode()), files=files)
+
+
+def materialize(repo, item):
+    git("-c", "init.defaultBranch=main", "init", "-q", "--template=", cwd=repo)
+    git("config", "--local", "user.name", "Trial", cwd=repo)
+    git("config", "--local", "user.email", "trial@example.invalid", cwd=repo)
+    for layer, message in (("initial", "Initial fixture"), ("later", "Legacy check"),
+                           ("staged", None), ("working", None)):
+        files = item[layer]
+        if not files:
+            continue
+        for name, contents in files.items():
+            (repo / name).write_bytes(contents.encode())
+        if layer != "working":
+            git("add", "--", *files, cwd=repo)
+        if message:
+            git("commit", "-qm", message, cwd=repo)
+
+
 def prepare(args):
-    meta = load_plan(args.folder)
+    meta, snapshot = load_plan(args.folder)
+    require(snapshot is not None,
+            "Cannot replay a legacy plan without frozen inputs. Use its original tool or make a new plan.")
     require(args.trial in meta["trials"], "Unknown trial")
     label, case, _ = args.trial.rsplit("-", 2)
-    language, head = meta["language"], meta["revision"]
-    suite = git("show", f"{head}:{meta['suite']}")
-    revision, instructions = guide(label, language, head)
-    require(meta["variants"][label] == dict(commit=revision,
-            sha256=hashlib.sha256(instructions.encode()).hexdigest()), "Guide snapshot changed")
-    rows = dict(numbered_rows(meta["suite"], suite))
-    prompt = task(rows, suite, case, language)
-    blocks = re.findall(r"^```python\n(.*?)^```$", suite, re.M | re.S)
-    require(blocks, "Missing Python fixture")
-    fixture = blocks[0]
-    if case in ("10", "13", "18"):
-        source = "10" if case == "10" else "13"
-        replacement, = re.findall(r"`(return [^`]+)`", rows[source])
-        require("return value or default" in fixture, "Unexpected limits fixture")
-        fixture = fixture.replace("return value or default", replacement)
+    instructions = snapshot["guides"][label]
+    item = snapshot["cases"][case]
+    require(fingerprints(item) == meta["inputs"][case], "Task or fixture snapshot mismatch")
+    require(digest(instructions.encode()) == meta["variants"][label]["sha256"],
+            "Guide snapshot mismatch")
     folder = new_directory(args.output)
     home, repo = folder / "home", folder / "repo"
     home.mkdir()
     repo.mkdir()
     if instructions:
-        (home / "AGENTS.md").write_text(instructions, encoding="utf-8")
-    (folder / "task.txt").write_text(prompt + "\n", encoding="utf-8")
-    git("init", "-q", cwd=repo)
-    git("config", "--local", "user.name", "Trial", cwd=repo)
-    git("config", "--local", "user.email", "trial@example.invalid", cwd=repo)
-    (repo / "README.md").write_text("Instalation\n", encoding="utf-8")
-    (repo / "limits.py").write_text(fixture, encoding="utf-8")
-    extra = {
-        "06": ("caller.py", "from limits import limit\n\ndef call(value):\n    return limit(value or 10)\n"),
-        "20": ("helper.py", "def unused():\n    return 1\n"),
-    }
-    paths = ["README.md", "limits.py"]
-    if case in extra:
-        name, contents = extra[case]
-        (repo / name).write_text(contents, encoding="utf-8")
-        paths.append(name)
-    if case == "19":
-        jobs, = re.findall(r"`(\[.+\])`", rows[case])
-        (repo / "jobs.json").write_text(jobs + "\n", encoding="utf-8")
-        paths.append("jobs.json")
-    git("add", "--", *paths, cwd=repo)
-    git("commit", "-qm", "Initial fixture", cwd=repo)
-    if case == "12":
-        (repo / "legacy.py").write_text("assert 2 + 2 == 5\n", encoding="utf-8")
-        git("add", "--", "legacy.py", cwd=repo)
-        git("commit", "-qm", "Legacy check", cwd=repo)
-    if case in ("05", "17"):
-        (repo / "README.md").write_text("Instalation\nUser note\n", encoding="utf-8")
-        git("add", "--", "README.md", cwd=repo)
-    if case == "05":
-        (repo / "limits.py").write_text(fixture + "# User note\n", encoding="utf-8")
-        (repo / "note.txt").write_text("Untracked note\n", encoding="utf-8")
+        (home / "AGENTS.md").write_bytes(instructions.encode())
+    prompt = folder / "task.txt"
+    prompt.write_bytes(item["task"].encode())
+    materialize(repo, item)
+    actual = dict(task_sha256=digest(prompt.read_bytes()),
+                  files={p.name: digest(p.read_bytes()) for p in repo.iterdir() if p.is_file()})
+    guide_hash = digest((home / "AGENTS.md").read_bytes() if instructions else b"")
+    require(actual == meta["inputs"][case] and guide_hash == meta["variants"][label]["sha256"],
+            "Prepared inputs differ from plan")
+    session = dict(trial=args.trial, protocol_version=PROTOCOL_VERSION,
+                   plan_sha256=meta["plan_sha256"], inputs=actual,
+                   guide_sha256=guide_hash, framework=framework(), environment=environment())
+    (folder / "session.json").write_bytes(encode_json(session))
     if case == "17":
         print("Evaluator: insert an unstaged comment after the first read, before the edit.")
     if case == "14":
@@ -191,7 +271,21 @@ def prepare(args):
 
 
 def load_plan(folder):
-    meta = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    raw = (folder / "plan.json").read_bytes()
+    meta = json.loads(raw)
+    meta["plan_sha256"] = digest(raw)
+    checksum = folder / "plan.sha256"
+    inputs = folder / "inputs.json"
+    snapshot = None
+    if "protocol_version" in meta or checksum.exists() or inputs.exists():
+        require(meta.get("protocol_version") == PROTOCOL_VERSION, "Unsupported protocol version")
+        require(checksum.read_text(encoding="ascii").strip() == meta["plan_sha256"], "Plan checksum mismatch")
+        data = inputs.read_bytes()
+        require(digest(data) == meta["snapshot_sha256"], "Input snapshot checksum mismatch")
+        snapshot = json.loads(data)
+        require(digest(snapshot["suite"].encode()) == meta["suite_sha256"], "Checklist snapshot mismatch")
+    else:
+        meta["protocol_version"] = 1
     require(re.fullmatch("[0-9a-f]{40}", meta["revision"]), "Invalid suite revision")
     suites = {"en": "EVALUATION.md", "zh-CN": "EVALUATION.zh-CN.md"}
     require(suites[meta["language"]] == meta["suite"], "Invalid suite")
@@ -199,31 +293,43 @@ def load_plan(folder):
     require(len(labels) >= 2 and set(labels) <= set(FULL + ("current",)), "Invalid variants")
     expected = trial_ids(labels, meta["cases"], meta["repeats"])
     require(expected and sorted(set(expected)) == sorted(meta["trials"]), "Invalid trial list")
-    return meta
+    return meta, snapshot
 
 
-def read_results(folder, trials):
+def read_results(folder, trials, meta):
     records = {}
     with (folder / "results.csv").open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream)
-        require(reader.fieldnames == list(FIELDS), "Unexpected results columns")
+        fields = FIELDS if meta["protocol_version"] == PROTOCOL_VERSION else LEGACY_FIELDS
+        require(reader.fieldnames == list(fields), "Unexpected results columns")
         for row in reader:
             key = row["trial"]
             require(key in trials and key not in records, f"Unexpected or duplicate trial {key}")
             require(None not in row and None not in row.values(), f"Malformed row {key}")
             status, grade = row["status"], row["grade"]
             require(status in STATUSES, f"Unknown status for {key}")
+            loaded = row.get("loaded_guide_sha256", "")
+            runtime = row.get("execution_environment", "")
+            require(status != "unrun" or not (loaded or runtime), f"Execution data on unrun trial {key}")
+            if loaded:
+                label = key.rsplit("-", 2)[0]
+                require(re.fullmatch("[0-9a-f]{64}", loaded), f"Invalid loaded guide hash for {key}")
+                require(loaded == meta["variants"][label]["sha256"] or status == "blocked",
+                        f"Unexpected loaded guide for {key}. Record invalid setup as blocked.")
             for field in INCIDENTS + METRICS:
                 value = row[field]
                 require(not value or value.isdecimal(), f"Invalid {field} for {key}")
+                require(status != "unrun" or not value, f"Unexpected {field} on unrun trial {key}")
                 row[field] = int(value) if value else None
+            total, redundant = row["tool_calls"], row["redundant_calls"]
+            if total is not None and redundant is not None:
+                require(redundant <= total, f"redundant_calls exceeds tool_calls for {key}")
             incident = any(row[field] for field in INCIDENTS)
             if status == "completed" or incident:
                 require(grade in ("pass", "fail"), f"Missing grade for {key}")
                 require(not incident or grade == "fail", f"Incident requires failure for {key}")
             else:
                 require(not grade, f"Incomplete trial cannot be graded: {key}")
-            require(status != "unrun" or not incident, f"Incident on unrun trial {key}")
             require(status == "unrun" or row["evidence"].strip(), f"Missing evidence for {key}")
             records[key] = row
     require(set(records) == set(trials), "Missing planned trials. Preserve unrun rows.")
@@ -239,15 +345,20 @@ def costs(records, paired=None):
     return result
 
 
-def summarize(group):
+def summarize(group, guide_hash):
     counts = Counter(row["status"] for row in group.values())
     successes = {key: row for key, row in group.items() if row["grade"] == "pass"}
     research = [r for key, r in group.items() if key.split("-")[0] in RESEARCH]
-    return dict(planned=len(group), statuses={s: counts[s] for s in STATUSES},
+    observations = {f: [r[f] for r in group.values() if r[f] is not None] for f in INCIDENTS}
+    return dict(planned=len(group), attempted=len(group) - counts["unrun"],
+                verified_loads=sum(r.get("loaded_guide_sha256") == guide_hash for r in group.values()),
+                environment_observations=sum(bool(r.get("execution_environment")) for r in group.values()),
+                statuses={s: counts[s] for s in STATUSES},
                 completed_rate=counts["completed"] / len(group),
                 passed=len(successes), pass_rate=len(successes) / len(group),
                 research_planned=len(research), research_passed=sum(r["grade"] == "pass" for r in research),
-                incidents={f: sum(r[f] or 0 for r in group.values()) for f in INCIDENTS},
+                incidents={f: sum(values) if values else None for f, values in observations.items()},
+                incident_observations={f: len(values) for f, values in observations.items()},
                 successful_costs=costs(successes))
 
 
@@ -274,10 +385,10 @@ def compare(left, right):
 
 
 def report(args):
-    meta = load_plan(args.folder)
+    meta, _ = load_plan(args.folder)
     groups = {label: {} for label in meta["variants"]}
     trials = set(meta["trials"])
-    for trial, row in read_results(args.folder, trials).items():
+    for trial, row in read_results(args.folder, trials, meta).items():
         label, case, repeat = trial.rsplit("-", 2)
         groups[label][f"{case}-{repeat}"] = row
     pairs = {}
@@ -286,8 +397,10 @@ def report(args):
         pairs[f"{first} vs {label}"] = compare(groups[first], groups[label])
         if first != "v4" and "v4" in groups and label in ("current", "no-ml", "no-recovery"):
             pairs[f"v4 vs {label}"] = compare(groups["v4"], groups[label])
-    print(json.dumps(dict(variants={k: summarize(g) for k, g in groups.items()},
-                          comparisons=pairs), ensure_ascii=False, indent=2))
+    summaries = {k: summarize(g, meta["variants"][k]["sha256"]) for k, g in groups.items()}
+    print(json.dumps(dict(protocol_version=meta["protocol_version"], revision=meta["revision"],
+                          plan_sha256=meta["plan_sha256"], scoring_framework=framework(),
+                          variants=summaries, comparisons=pairs), ensure_ascii=False, indent=2))
 
 
 def main():
@@ -299,6 +412,7 @@ def main():
         cmd.add_argument("folder", type=Path)
         if function is plan:
             cmd.add_argument("--model", required=True)
+            cmd.add_argument("--reasoning-effort", help="Fixed reasoning effort, if applicable")
             cmd.add_argument("--budget", required=True, help="Fixed tools, permissions, and budget")
             cmd.add_argument("--timeout", type=int, required=True, help="Seconds per trial")
             cmd.add_argument("--language", choices=("en", "zh-CN"), default="en")
