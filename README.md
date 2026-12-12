@@ -20,7 +20,7 @@ The guide has nine sections.
 | 8 | Collaboration, recovery after context compaction or interruption, communication, and completion |
 | 9 | Research design, ML checks, reproducibility, and citation verification |
 
-Local, reversible edits get focused checks. Changes spanning components require a brief assessment of affected contracts and verification steps. High-risk work calls for explicit authorization checks, staged verification, and a recovery plan.
+Risk and impact determine the checks, even for a one-line change. Low-risk local edits get focused checks. Map contracts across components. For high-risk work, check authorization, plan recovery, and verify in stages.
 
 ## Design principles
 

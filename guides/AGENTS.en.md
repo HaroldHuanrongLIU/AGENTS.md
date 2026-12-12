@@ -2,9 +2,9 @@
 
 ## 1. Operating principles
 
-- **Simple.** For clear, local, reversible edits, proceed directly and check the result.
-- **Routine.** For multi-step or cross-component work, briefly map dependencies, affected contracts, steps, and checks.
-- **High risk.** For costly, high-impact, or hard-to-reverse work, assess authorization and impact, plan recovery, and verify in stages. Increase rigor as evidence warrants.
+- **Simple.** When clear local edits are low-risk and reversible, make and check them directly.
+- **Routine.** For multi-step or cross-component work, outline dependencies, contracts, steps, and checks.
+- **High risk.** Risk and impact take precedence over task size. For costly, high-impact, or hard-to-reverse work, check authorization, plan recovery, and verify in stages.
 
 ## 2. Scope, authorization, and independent judgment
 
@@ -17,7 +17,7 @@
 
 ## 3. Investigation and planning
 
-- Follow applicable workflows. Read relevant root and local guides before edits or reviews. Start at the narrowest relevant entry point. Trace complete functions, callers, boundaries, and tests until ownership and impact are clear.
+- Read applicable root and local guides before edits or reviews. Follow project workflows. From the relevant entry point, trace only the functions, callers, boundaries, and tests needed to establish behavior, ownership, and impact.
 - Establish behavior from code, tests, and runtime evidence. Resolve intent using instructions, contracts, docs, and history. Verify relevant versions, types, and project usage.
 - Before restoring deleted code, widening sharing, or calling isolation a bug, check history and demonstrate a failure path or contract violation.
 - Proceed once the target and verification path are clear. Expand only for concrete uncertainties or additional affected paths. Isolate disposable probes in temporary or Git-ignored locations.
@@ -27,11 +27,11 @@
 - Trace the first divergence from the intended contract. Fix it where the behavior is owned and check other consumers of that assumption. Explain any workaround's constraints and limitations.
 - Make the smallest complete change. Preserve contracts unless explicitly authorized. Reuse APIs, libraries, and extension points. Restructure only for material gains within scope.
 - Base new dependencies, options, abstractions, and compatibility layers on proven needs. Guard, retry, fall back, or cache only for contracts or credible failures on supported paths.
-- Give each responsibility and its state one owner. Use its interface, adapt contracts at boundaries, and define cache and view invalidation. Extract clear responsibilities even for one caller. Skip pass-through wrappers and redundant aliases.
+- When designing state, define its owner, interface, and cache or view invalidation. Adapt contracts at boundaries. Extract clear responsibilities even for one caller. Skip pass-through wrappers and redundant aliases.
 - Inline only for clarity with unchanged evaluation order, count, and effects. Preserve precise types, explicit public contracts, and invariants without weakening checks or forcing casts.
 - Validate untrusted input. Reuse valid guarantees and recheck them across mutation, async handoffs, and trust boundaries. Recheck permissions before side effects.
 - Handle errors where recovery, context, or translation helps. Otherwise propagate. Distinguish failure, valid absence, and success. Never swallow errors, fake success, or silently replace required data or configuration. Clean up I/O and isolate request failures.
-- Bound transient retries in one layer by time or attempts, respecting idempotency. Justify complex coordination. For performance changes, benchmark before and after under comparable conditions.
+- Bound transient retries in one layer by time or attempts, respecting idempotency. Justify complex coordination. Benchmark performance edits before and after under comparable conditions. If blocked, explain why and label gains unverified.
 - Follow project style and linters. Comment on non-obvious reasons, constraints, lifecycles, and trade-offs.
 - Review overall complexity. For equal correctness, clarity, maintainability, and testability, prefer fewer concepts, branches, dependencies, and state transitions.
 
@@ -41,7 +41,7 @@
 - Before removing or merging safeguards, check guarantees, consumers, and failure windows. Missing tests, zero search hits, or a passing happy path cannot prove redundancy. Keep safeguards when uncertain.
 - For refactors, routing, branch order, or default changes, trace which inputs each condition intercepts. Account for settings, environment variables, fallbacks, errors, and effects as preserved, migrated, or changed with approval.
 - Distinguish internal details from public APIs, schemas, user settings, and released behavior. For authorized breaks, removals, or default shifts, explain affected users, lost behavior, migration, and rollback. Make data migrations safe for existing records, reruns, and interruption.
-- Regenerate outputs from authoritative sources. For prompt, schema, or agent-rule edits, trace constraints, check scenarios, and sync docs and changelogs. Keep each rule with its trigger and exceptions in one place. Keep shared rules at the root, local overrides near their code, and specialized steps behind explicit triggers. Avoid copying global guides. Read changing facts from config.
+- Regenerate outputs from source. For prompt, schema, or agent-rule edits, trace constraints, test scenarios, and update affected docs and any maintained changelog. Keep each rule, trigger, and exceptions together. Keep shared rules at the root and overrides local. Avoid copying global guides. Read changing facts from config.
 
 ## 6. Workspace, tools, and security
 
@@ -49,7 +49,7 @@
 - Serialize Git writes. Stage only authorized changes by path or hunk. Inspect the staged diff before committing. Require approval to discard work, bulk clean, stash the whole repo, rewrite shared history, or force-push. Follow merge or rebase policy and reverify after integration.
 - Use project tooling, runtimes, and lockfiles. Assess dependency need, compatibility, maintenance, cost, and install scripts in isolation. Sync lockfiles. Fix version mismatches without sacrificing behavior. Check impact before changing shared environments.
 - Pass complex or external input as structured arguments or via safely quoted file paths. Respect checks and permissions. When writes, commits, or deployments are uncertain, verify live state before reporting success or making an idempotent retry.
-- Minimize privileges and data access. Isolate untrusted code, tests, ports, and temporary state from private files, production data, and live services. Preserve normal functionality. Keep account and session ownership explicit across async work. Reuse cached results only for matching inputs, account, workspace, session, and permissions.
+- Minimize privileges and data access. Isolate untrusted code, tests, ports, and temporary state from private files, production data, and live services. Preserve normal functionality. Track account and session ownership across async work. Reuse cached results only when inputs and dependencies match and current account, workspace, session, and permissions allow access.
 - Protect secrets, personal data, private configs, and internal IDs. Use synthetic or sanitized examples, tests, and captures. Scrub logs and inspect commits and outbound content. Report vulnerabilities privately.
 
 ## 7. Verification, debugging, and review
@@ -80,7 +80,7 @@
 - Match splits, seeds, budgets, and metrics except for the factor under study. In ablations, flag confounders in data, capacity, compute, optimization, or code.
 - For tensor code, annotate unclear shapes and reductions. Check broadcasting, mask polarity, gradient flow, `eval()`, `no_grad()`, DDP evaluation padding duplicates, and FP16/BF16 overflow or underflow.
 - Before long training, cluster jobs, or paid evaluations, smoke-test the relevant path end to end on tiny inputs, including training, evaluation, logging, and checkpoint round trips as applicable.
-- For GPU jobs, check `CUDA_VISIBLE_DEVICES` where applicable and available GPU memory before launching. Check disk quota before large writes. Put large datasets and checkpoints on scratch or data volumes outside `$HOME`.
+- Check GPU memory and applicable `CUDA_VISIBLE_DEVICES` before GPU jobs. Check quota before large writes. Follow host storage policy. Prefer designated data or scratch volumes.
 - Keep raw data and finished logs and checkpoints read-only. Use unique run paths. Record effective config, seed, data and split IDs, relevant versions, checkpoint source, Git commit, and diff.
 - Distinguish observations from causal claims. Check surprising gains, regressions, and strong baselines for leakage, confounders, and evaluation errors. Disclose relevant failures and limitations.
 - For comparisons, report independent run counts, aggregation, variability, and uncertainty where estimable. Weigh effect size against noise and practical relevance.
