@@ -52,11 +52,13 @@ Use the [evaluation checklist](EVALUATION.md) to check loading and compare behav
 
 ## Maintaining the documents
 
-Run `python3 -m unittest discover -s tests` to test the validator against temporary copies, including damaged documents and a coordinated bilingual expansion.
+Run these checks from the repository root with Python 3.8+ and the standard library.
 
-From the repository root, run `python3 scripts/validate_guides.py` with Python 3.8+ and the standard library. The [validator](scripts/validate_guides.py) checks the 24,000-byte limit per guide, bilingual structure, section references, local file links, duplicate loading risks in this repository, and evaluation examples. It compares documented Python with the local fixture and check, then tests a reference implementation and faulty variants. Keep these examples aligned when changing the contract.
+1. **Structure.** Run `python3 scripts/validate_guides.py`. The [validator](scripts/validate_guides.py) checks the 24,000-byte guide limit, section and rule counts, local file links, loading layout, references, coverage lists, and bilingual examples. It recomputes the mean difference, accuracy, and trial rates, and compares learning rates across translations.
+2. **Behavior.** The same command checks the documented Python against the local examples and exercises the contract on correct and faulty implementations. Keep them aligned. Run `python3 -m unittest discover -s tests` for validator regressions in temporary copies. Measure actual agent responses separately with the [evaluation checklist](EVALUATION.md).
+3. **Meaning.** Review changed rules side by side. Compare who may act, the trigger, obligation, exceptions, and evidence needed. For each material change, try one scenario where it applies and one where it does not. Record discrepancies and resolve them in both languages. Update both READMEs when behavior changes.
 
-Review both translations for matching intent, strength, conditions, and exceptions. Update both READMEs with behavior changes. Actual instruction loading and agent responses require separate checks using the evaluation checklist.
+Passing automation leaves translation meaning, actual instruction loading, and agent performance unverified.
 
 ## Acknowledgements
 

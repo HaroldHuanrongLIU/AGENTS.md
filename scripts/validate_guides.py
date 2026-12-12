@@ -225,8 +225,9 @@ def main():
     require(english[2] == chinese[2], "Evaluation case references or contract coverage differ")
     require(english[3] == chinese[3], "Evaluation numeric examples differ")
     caught = check_examples(evaluations[0][1])
-    print(f"OK: {len(layout)} sections, {sum(map(len, layout))} rules, {len(cases)} cases. "
-          f"Reference passed and {caught} faulty variants were rejected.")
+    print(f"Structure OK: {len(layout)} sections, {sum(map(len, layout))} rules, {len(cases)} cases.")
+    print(f"Contract OK: reference passed and {caught} faulty variants were rejected.")
+    print("Check translation meaning, instruction loading and agent behavior separately.")
 
 
 if __name__ == "__main__":
