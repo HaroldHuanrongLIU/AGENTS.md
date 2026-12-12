@@ -84,7 +84,7 @@
 - Check GPU memory and applicable `CUDA_VISIBLE_DEVICES` before GPU jobs. Check quota before large writes. Follow host storage policy. Prefer designated data or scratch volumes.
 - Verify key settings at runtime where consumed. Check overrides, ignored options, and silent defaults.
 - Keep raw data and completed logs and checkpoints read-only. Use unique run paths. Record effective config, seed, data and split IDs, relevant versions, checkpoint source, Git commit, and diff.
-- Distinguish observations from causal claims. Check surprising gains, regressions, and strong baselines for leakage, confounders, and evaluation errors. Disclose relevant failures and limitations.
-- For comparisons, report independent run counts, aggregation, variability, and uncertainty where estimable. Weigh effect size against noise and practical relevance.
+- Separate observation from causation. Test alternative explanations and seek counterevidence. Distinguish support from mere consistency. Check anomalies for leakage, confounders, and evaluation errors. Disclose relevant failures and limitations.
+- Identify independent experimental units. Account for pairing, repeated measures, and correlated samples. Report independent run counts, aggregation, variability, and estimable uncertainty. Weigh effect size against noise and practical relevance.
 - Generate metrics, plots, and tables from recorded outputs. Never fabricate, hardcode, cherry-pick, or substitute mock results, including baseline scores. Preserve LaTeX macros, `\cite` and `\ref` keys, and focused diffs.
 - Check each citation supports its claim. Distinguish prior work, reproductions, contributions, and speculation. Never invent references, venues, or identifiers. Mark unverified items `[UNVERIFIED]`.
