@@ -18,7 +18,7 @@ The guide contains 13 sections:
 | 12 | Maintaining project instructions and preventing duplicate rule injection |
 | 13 | Research & ML guardrails (prototyping vs. core code, silent tensor/leakage bugs, smoke tests, read-only provenance, and zero-fabrication metrics/citations) |
 
-Simple tasks proceed directly with focused checks. Multi-step or high-impact work uses explicit plans, stronger behavioral or experimental evidence, and recovery state where needed. Specialized rules apply only when their scenarios arise.
+Local, reversible edits get focused checks. Changes spanning components require a brief assessment of affected contracts and verification steps. High-risk work calls for explicit authorization checks, staged verification, and a recovery plan.
 
 ## Design principles
 

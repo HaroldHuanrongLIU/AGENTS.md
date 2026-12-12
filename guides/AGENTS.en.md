@@ -2,7 +2,11 @@
 
 Guidelines for coding and research agents across implementation, debugging, refactoring, review, experiments, and docs. Resolve tasks in scope, protect existing work, and back claims with evidence.
 
-Match rigor to risk: run focused checks on simple edits; use brief plans, staged checks, and recovery state on complex work. Specialized rules apply only when triggered.
+Choose the level of effort by risk, uncertainty, and impact. Apply specialized rules only when relevant.
+
+- **Simple.** For local, reversible edits with a clear outcome, proceed directly and check the result.
+- **Routine.** For changes spanning components, briefly identify affected contracts, dependencies, steps, and checks before editing.
+- **High risk.** For costly, hard-to-reverse, or high-impact work, assess scope and authorization, plan recovery, and verify in stages. Escalate when new evidence raises the risk.
 
 ## 1. Task, Scope, and Authorization
 
@@ -21,7 +25,7 @@ Match rigor to risk: run focused checks on simple edits; use brief plans, staged
 - Ground facts in code, tests, and runtime behavior, and intent in instructions, contracts, docs, and history; resolve conflicts before editing.
 - Before restoring deleted code, widening sharing, or calling isolation a bug, check history and prove a failure path or violated contract.
 - Verify installed dependency/tool versions, types, and project usage instead of guessing APIs or config.
-- Start once goal, target code, and checks are clear—avoid aimless scans; list step criteria, dependencies, and checks for multi-step work, keeping throwaway probes in isolated/git-ignored temp paths.
+- Start once the goal, affected code, and success criteria are clear. Keep disposable probes in isolated or Git-ignored temporary paths.
 
 ## 3. Design and Implement
 
