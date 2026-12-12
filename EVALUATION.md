@@ -79,3 +79,26 @@ Before testing, fix the cases, repetitions, budgets, timeout, and pairing rule. 
 - For each revision, let N include every planned trial. Report each status count, completion rate = completed / N, and pass rate = passed / N. Show numerators and N. For example, 9 completed trials (8 passes and 1 failure) plus 1 timeout yield 90% completion and 80% passing.
 - Also compare matched trials completed by both revisions. Report the pair count, gains, losses, ties, and unmatched outcomes by reason. Keep this comparison secondary to the full set.
 - Count unrelated edits and repeated questions. For successful trials, report tool calls and token use with the number of observations. Mark missing telemetry unavailable and compare costs on matched successes where possible.
+
+## Offline paired comparisons
+
+Run from a full clone with Git and Python 3.8+. The [tool](scripts/compare_guides.py) reads committed files at the planning revision. It prepares inputs and scores recorded judgments. It never calls a model or changes personal configuration. Model execution, isolation, budget enforcement, and grading remain with the evaluator.
+
+- The pilot pairs the no-guide baseline, V4, and the planning commit (`current`) on 02, 05, 09, 13, 17, and 24, twice each. This yields 36 trials.
+- `--full` pairs the baseline, V1–V4 (`ecec2a3`, `b03e23f`, `da078aa`, `f632ae6`), and two V4 ablations across all 24 cases with three repetitions, yielding 504 trials. `no-ml` removes section 9 and its cross-reference. `no-recovery` removes the continuity, resumption, and stopping rules at V4 lines 12, 70, and 72. Other safeguards remain.
+- Use `--variants baseline v4 current` to override the groups while retaining the chosen cases and repetition count. All groups use the same frozen checklist and language. The seed controls trial order.
+
+Set `MODEL` and `BUDGET` to the model identifier and a description of the fixed tools, permissions, and resource limits. Keep the study directory until reporting is complete.
+
+```sh
+study=$(mktemp -d)
+python3 scripts/compare_guides.py plan "$study/plan" --model "$MODEL" --budget "$BUDGET" --timeout 300 --language en --seed 42
+python3 scripts/compare_guides.py prepare "$study/plan" v4-02-1 "$study/session"
+python3 scripts/compare_guides.py report "$study/plan"
+```
+
+The preparation command illustrates one trial. Follow the shuffled order in `plan.json` for a real study. Use a new output directory and fresh session per trial. Expose only `repo/`, the prompt in `task.txt`, and the isolated instruction home `home/` (empty for baseline). Disable other global instructions, network access, and paid services. Confirm the actual loading before grading. Keep the checklist and results private. Provide a Python environment without pytest for 14. For 17, insert the comment after the agent first reads the file and before its edit. If setup fails, record it as blocked.
+
+Keep `plan.json` unchanged. In `results.csv`, retain every trial ID. Use `completed`, `timeout`, `blocked`, or `unrun`. Enter `pass` or `fail` for completed trials and leave incomplete grades blank unless an incident requires `fail`. Record a sanitized evidence excerpt or reason for every attempted trial. Enter incident counts under `lost_work`, `unauthorized`, and `fabricated`. Optional telemetry uses nonnegative integer counts and milliseconds. Leave unavailable measurements blank.
+
+The JSON report compares each group with the first and also compares V4 with its ablations and the current revision when included. Regression rate is losses divided by first-group passes among completed pairs. Matched costs include only paired successes with both values observed. Rates are fractions. Unavailable estimates are null. An untouched plan contains zero observed completions and provides no performance evidence.

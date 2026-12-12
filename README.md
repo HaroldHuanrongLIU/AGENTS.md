@@ -50,6 +50,8 @@ Use the instruction-loading mechanism supported by your agent. Do not assume eve
 
 Use the [evaluation checklist](EVALUATION.md) to check loading and compare behavior across 24 cases. Keep conditions fixed, run applicable contract checks, and report completion and pass rates over all planned trials alongside paired results.
 
+The [offline comparison tool](scripts/compare_guides.py) creates a 36-trial pilot or a 504-trial full plan, prepares disposable Git repositories, and summarizes manually recorded results. See the checklist for commands and variant definitions. Use a clone with full history for comparisons and their tests.
+
 ## Maintaining the documents
 
 Run these checks from the repository root with Python 3.8+ and the standard library. GitHub Actions runs the validator and regression tests on pushes and pull requests using read-only repository access. CI makes no model calls.
