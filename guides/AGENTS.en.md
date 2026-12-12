@@ -19,14 +19,14 @@
 
 ## 3. Investigation and planning
 
-- Read applicable root and local guides before edits or reviews. Follow project workflows. From the relevant entry point, trace only the functions, callers, boundaries, and tests needed to establish behavior, ownership, and impact.
+- Before edits or reviews, read applicable root and local guides. Follow project workflows. Trace relevant functions, callers, boundaries, and tests from the entry point until ownership and impact are clear.
 - Establish behavior from code, tests, and runtime evidence. Resolve intent using instructions, contracts, docs, and history. Verify relevant versions, types, and project usage.
 - Check history before restoring code, widening sharing, or challenging isolation. Verify a failure or breach first, except for explicit restoration requests where you verify revision and impact.
 - Start when targets and checks are clear. Reuse valid evidence. Repeat scans or generation only for changed inputs or open questions. Isolate probes in temporary or Git-ignored paths.
 
 ## 4. Implementation and simplicity
 
-- For defects, trace the first contract violation, fix it in the owning component, and check affected consumers. Explain workaround constraints and limits.
+- For bugs, fix the first contract violation in its owning component. Check affected consumers and explain workaround limits.
 - Keep changes complete and focused. Expand only for explicit goals, correctness, compatibility, or verification. Preserve unrelated behavior and contracts unless authorized. Reuse APIs, libraries, and extension points.
 - Justify abstractions by clarity, ownership, or current reuse. Tie new dependencies, options, compatibility layers, guards, retries, fallbacks, and caches to actual needs, contracts, or credible failures.
 - Define state ownership, interfaces, and cache or view invalidation where relevant. Adapt contracts at boundaries. Avoid redundant wrappers and aliases.
@@ -56,13 +56,13 @@
 
 ## 7. Verification, debugging, and review
 
-- Reproduce at the failing entry point or record conditions, evidence, and gaps. Ask *could this pass with the defect present?* Rule out setup errors. Prefer focused tests that fail before and pass after the fix.
+- Reproduce at the failing entry point or record evidence, conditions, and gaps. Exclude setup errors. Prefer tests that fail before and pass after the fix.
 - Derive tests from the contract. Cover relevant input classes, boundaries, and calling conventions. Target plausible wrong implementations. Exercise real paths without copying logic or matching source. Mock only external, costly, or nondeterministic boundaries. Verify integrations as authorized.
 - Start with the cheapest decisive check. Run required checks, affected tests, and static analysis, including new or changed tests. Explain omissions. Widen for shared contracts, risk, or uncertainty. Verify affected builds, packages, platforms, and UI in target runtimes and rendered states.
 - Separate defects, approved contract changes, bad tests, and environment issues. Call a failure pre-existing only with a comparable baseline, history, or direct causal evidence. Otherwise leave attribution open.
 - Inspect baseline and snapshot diffs before updates. Never hide failures by skipping tests, weakening assertions, or broadening ignores.
-- After a failed fix, revise the hypothesis and test competing explanations. Avoid speculative fixes and blind retries. Rerun checks invalidated by edits.
-- If blocked, separate actual requirements from assumptions in your approach. Drop unnecessary constraints and try a different supported path while preserving permissions, safeguards, and mandatory checks.
+- For unclear failures, use minimal reproductions, counterexamples, or targeted instrumentation. Vary one factor at a time where practical. Revise hypotheses after failures, verify the cause, remove your unsupported fixes, and rerun invalidated checks.
+- When blocked, drop self-imposed constraints and try another supported approach. Preserve permissions, safeguards, and mandatory checks. Avoid blind retries.
 - Check final diffs for omissions, error paths, and stray edits. For formal reviews, verify contracts, upstream guards, and conventions. Group new, triggered, or worsened defects by cause. Give trigger, impact, severity, and file/line evidence. Prioritize data loss, ignored settings, and authorization flaws.
 - In reviews and audits, respect scope and report reachable, actionable issues. Recheck fixes and feedback. Omit resolved items. If none remain, state that and any material gaps.
 

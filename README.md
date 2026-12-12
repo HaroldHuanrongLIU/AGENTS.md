@@ -16,7 +16,7 @@ The guide has nine sections.
 | 4 | Root cause analysis, implementation, simplicity, and error handling |
 | 5 | Contracts, behavior comparisons during refactoring, migrations, and instruction maintenance |
 | 6 | Concurrent edits, commit verification, dependencies, tools, and security |
-| 7 | Isolated checks, debugging, failure attribution, self-review, and formal review findings |
+| 7 | Controlled debugging, independent verification, self-review, and formal review findings |
 | 8 | Collaboration, recovery, communication, and completion milestones for asynchronous jobs |
 | 9 | Research design, split integrity, metrics, runtime settings, reproducibility, and citations |
 
